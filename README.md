@@ -237,6 +237,22 @@ re-serialization of the XML is ignored). Assign it to a layer with
 `<name>` refers to a global style). Destroying a style detaches it from the
 layers that use it.
 
+**`geoserver_style_asset`**
+
+A support file of a workspace's styles (icon, SVG, font), stored in its `styles` directory
+so an SLD can reference it with a relative path (`<OnlineResource xlink:href="icons/marker.png"/>`).
+
+| Attribute        | Type   | Notes                                                                                   |
+|------------------|--------|-----------------------------------------------------------------------------------------|
+| `workspace`      | string | Required. Changing it replaces the file.                                                |
+| `name`           | string | Required. Relative path, e.g. `marker.png` or `icons/marker.png`. `.sld`/`.xml`/`.css` are refused (use `geoserver_style`). Changing it replaces the file. |
+| `content_base64` | string | Required. E.g. `filebase64("marker.png")`. Drift is detected by content.                |
+| `content_sha256` | string | Computed.                                                                               |
+| `id`             | string | Computed, `<workspace>/<name>`.                                                         |
+
+Import with `terraform import geoserver_style_asset.marker acme/icons/marker.png`. Needs the
+`/rest/resource` API (GeoServer 2.15+). Not yet available in the CLI YAML or `geoform import`.
+
 **`geoserver_layer_group`**
 
 | Attribute   | Type         | Notes                                                                 |
