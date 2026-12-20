@@ -1,4 +1,4 @@
-.PHONY: lint-sld test-race security build build-cli install fmt vet test test-integration stack-up stack-down testacc testacc-all up down
+.PHONY: demo lint-sld test-race security build build-cli install fmt vet test test-integration stack-up stack-down testacc testacc-all up down
 
 BINARY       := terraform-provider-geoserver
 COMPOSE_TEST  = docker compose -f docker-compose.test.yml
@@ -47,6 +47,10 @@ stack-down:
 # GEOSERVER_VERSION=2.24.4 make test-integration prueba otra versión.
 test-integration:
 	./scripts/integration.sh
+
+# Demo reproducible: import -> plan sin cambios -> deriva -> apply (necesita Docker). Ver docs/demo.md.
+demo:
+	./scripts/demo.sh
 
 # Valida los SLD del repositorio (ver `geoform lint-sld`). En CI: LINT_SLD_FLAGS="--format github".
 LINT_SLD_FLAGS ?=

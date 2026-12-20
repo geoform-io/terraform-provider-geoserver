@@ -10,6 +10,8 @@ Terraform.
 
 ## `geoform` CLI
 
+> ¿Quieres verlo funcionar? [`make demo`](docs/demo.md): importa un GeoServer existente, plan sin cambios, detecta un cambio manual y lo corrige (necesita Docker).
+
 Standalone declarative CLI: describe workspaces, PostGIS datastores and layers in
 YAML, preview the diff and reconcile GeoServer idempotently. It shares the REST
 client and domain services with the Terraform provider.
