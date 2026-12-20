@@ -31,3 +31,16 @@ firmará; sin él se publica sin firma.
 ```sh
 goreleaser release --snapshot --clean --skip=sign,publish
 ```
+
+## Antes de publicar la 0.1 en el Registry de Terraform
+
+Pendiente, y son decisiones de quien mantiene el repositorio (no se hacen desde CI):
+
+1. **Nombre del repositorio.** El Registry (y el de OpenTofu) solo acepta repositorios
+   llamados `terraform-provider-<nombre>`, p. ej. `neocaos/terraform-provider-geoserver`.
+   Hoy el repo es `neocaos/geoform`, que aloja también la CLI. Opciones: renombrarlo, o
+   publicar el provider desde un repo propio y dejar `geoform` para la CLI.
+2. **Clave GPG** en el secret `GPG_PRIVATE_KEY` (la release sin firma no sirve para el
+   Registry) y su clave pública registrada en tu cuenta del Registry.
+3. **Tag `v0.1.0`** una vez hechos los puntos anteriores (ver arriba). Sin Registry, la
+   release de GitHub ya sirve para la CLI y para instalar el provider a mano.
