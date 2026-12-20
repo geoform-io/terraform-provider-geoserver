@@ -6,10 +6,12 @@ import (
 	"encoding/json"
 	"encoding/xml"
 	"fmt"
+	"html"
 	"mime"
 	"net/http"
 	"net/url"
 	"path"
+	"regexp"
 	"strings"
 )
 
@@ -118,11 +120,21 @@ func (c *Client) ListStyleAssets(ctx context.Context, workspace string) ([]strin
 	return out, nil
 }
 
+var htmlChildRe = regexp.MustCompile(`<li>\s*<a href="[^"]*">([^<]+)</a>\s*</li>`)
+
 // parseResourceListing extrae los nombres de un listado de directorio de la API
-// de recursos. Según la versión de GeoServer la respuesta es JSON o XML aunque
-// se pida JSON, así que se aceptan ambos.
+// de recursos. Según la versión de GeoServer la respuesta es JSON, XML o HTML
+// aunque se pida JSON, así que se aceptan los tres.
 func parseResourceListing(body []byte) ([]string, error) {
 	trimmed := bytes.TrimSpace(body)
+	if bytes.Contains(trimmed, []byte("<html")) {
+		// GeoServer 2.28 responde con HTML: los hijos son los <li><a>nombre</a></li>.
+		var names []string
+		for _, m := range htmlChildRe.FindAllSubmatch(trimmed, -1) {
+			names = append(names, html.UnescapeString(string(m[1])))
+		}
+		return names, nil
+	}
 	if bytes.HasPrefix(trimmed, []byte("<")) {
 		var dir struct {
 			Children []struct {

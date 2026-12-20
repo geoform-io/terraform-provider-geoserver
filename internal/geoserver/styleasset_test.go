@@ -95,3 +95,20 @@ func TestClient_ListStyleAssets_XML(t *testing.T) {
 		t.Fatalf("list = %v %v", names, err)
 	}
 }
+
+func TestClient_ListStyleAssets_HTML(t *testing.T) {
+	client := newRawClient(t, func(w http.ResponseWriter, r *http.Request) {
+		io.WriteString(w, `<!DOCTYPE html><html><body><ul><li>Name: 'styles'</li>
+<li>Parent: <a href="http://h/rest/resource/workspaces/acme">workspaces/acme</a></li>
+<li>Children:<ul>
+<li><a href="http://h/rest/resource/workspaces/acme/styles/flat.png">flat.png</a></li>
+<li><a href="http://h/x/icons">icons</a></li>
+<li><a href="http://h/x/marker.sld">marker.sld</a></li>
+<li><a href="http://h/x/a&amp;b.svg">a&amp;b.svg</a></li>
+</ul></li></ul></body></html>`)
+	})
+	names, err := client.ListStyleAssets(context.Background(), "acme")
+	if err != nil || !reflect.DeepEqual(names, []string{"flat.png", "a&b.svg"}) {
+		t.Fatalf("list = %v %v", names, err)
+	}
+}
