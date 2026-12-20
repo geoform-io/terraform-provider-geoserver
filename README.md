@@ -6,7 +6,7 @@ Terraform.
 
 > Status: early development. Available: `geoserver_workspace`, `geoserver_postgis_datastore`,
 > `geoserver_featuretype`, `geoserver_geopackage_datastore`, `geoserver_shapefile_datastore`,
-> `geoserver_geotiff_coveragestore`, `geoserver_coverage`.
+> `geoserver_geotiff_coveragestore`, `geoserver_coverage`, `geoserver_wms_store`, `geoserver_wms_layer`.
 
 ## `geoform` CLI
 
@@ -316,6 +316,23 @@ coverage also deletes its layer.
 In the CLI, changing a datastore's `type` is applied in place (its connection
 parameters are replaced); published layer names are unique per workspace across
 vector layers and coverages, which `validate` checks.
+
+### Cascaded WMS
+
+Republish layers of a remote WMS server through GeoServer. Terraform provider only
+for now (not yet in the CLI YAML or `geoform import`).
+
+**`geoserver_wms_store`**: `workspace`, `name` (both replace on change), `description`,
+`enabled` (default `true`), `capabilities_url` (required, `http(s)://`, reachable from
+GeoServer), `user`, `password` (sensitive, never read back), and the optional
+`max_connections`, `read_timeout`, `connect_timeout` (chosen by GeoServer if unset).
+Import with `terraform import geoserver_wms_store.remote acme/remote`. Destroy
+refuses while layers remain.
+
+**`geoserver_wms_layer`**: `workspace`, `wmsstore`, `name` (replace on change),
+`native_name` (remote layer name, default `name`), `title`, `abstract`, `srs`, `enabled`.
+Import with `terraform import geoserver_wms_layer.roads acme/remote/roads`.
+Destroying it also deletes its layer.
 
 The test and dev stacks mount the tiny fixtures in
 [`test/testdata/stores`](test/testdata/stores) (`places.gpkg`, `places.shp`,

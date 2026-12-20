@@ -123,6 +123,8 @@ func (p *geoserverProvider) Resources(_ context.Context) []func() resource.Resou
 		NewShapefileDataStoreResource,
 		NewGeoTIFFCoverageStoreResource,
 		NewCoverageResource,
+		NewWMSStoreResource,
+		NewWMSLayerResource,
 	}
 }
 
