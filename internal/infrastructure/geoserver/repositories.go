@@ -4,6 +4,7 @@ package geoserver
 
 import (
 	"context"
+	"fmt"
 	"strconv"
 	"strings"
 
@@ -213,6 +214,15 @@ func (r *LayerRepository) setStyle(ctx context.Context, l layer.Layer) error {
 	ref := gs.StyleRef{Name: l.Style}
 	if ws, n, ok := strings.Cut(l.Style, ":"); ok {
 		ref = gs.StyleRef{Name: n, Workspace: ws}
+	}
+	// GeoServer acepta sin error la referencia a un estilo inexistente y la
+	// ignora: se comprueba antes para que el apply falle en vez de quedar mal.
+	ok, err := r.c.StyleExists(ctx, ref.Workspace, ref.Name)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return fmt.Errorf("el estilo %q de la capa %s/%s no existe en GeoServer", l.Style, l.Store, l.Name)
 	}
 	return r.c.SetLayerDefaultStyle(ctx, l.Workspace, l.Name, ref)
 }

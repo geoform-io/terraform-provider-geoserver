@@ -296,6 +296,17 @@ func (r *featureTypeResource) applyStyle(ctx context.Context, m *featureTypeMode
 	if ws, n, ok := strings.Cut(ref.Name, ":"); ok {
 		ref = geoserver.StyleRef{Name: n, Workspace: ws}
 	}
+	// GeoServer acepta y descarta una referencia a un estilo inexistente.
+	ok, err := r.client.StyleExists(ctx, ref.Workspace, ref.Name)
+	if err != nil {
+		diags.AddError("Error checking default style", err.Error())
+		return
+	}
+	if !ok {
+		diags.AddAttributeError(path.Root("default_style"), "Style not found",
+			fmt.Sprintf("The style %q does not exist in GeoServer.", m.DefaultStyle.ValueString()))
+		return
+	}
 	if err := r.client.SetLayerDefaultStyle(ctx, m.Workspace.ValueString(), m.Name.ValueString(), ref); err != nil {
 		diags.AddError("Error assigning default style", err.Error())
 	}

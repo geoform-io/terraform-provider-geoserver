@@ -119,6 +119,20 @@ func (c *Client) ListStyles(ctx context.Context, workspace string) ([]string, er
 	return decodeNameList(resp.Styles, "style")
 }
 
+// StyleExists reports whether the style exists. An empty workspace means a
+// global style.
+func (c *Client) StyleExists(ctx context.Context, workspace, name string) (bool, error) {
+	path := "/styles/" + url.PathEscape(name)
+	if workspace != "" {
+		path = stylePath(workspace, name)
+	}
+	_, err := c.doRaw(ctx, http.MethodGet, path+".json?quietOnNotFound=true", "", "application/json", nil, http.StatusOK)
+	if IsNotFound(err) {
+		return false, nil
+	}
+	return err == nil, err
+}
+
 // StyleRef references a style; Workspace is empty for global styles.
 type StyleRef struct {
 	Name      string `json:"name"`

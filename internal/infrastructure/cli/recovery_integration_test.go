@@ -104,7 +104,7 @@ func TestIntegration_ApplyRecoversFromMidwayFailure(t *testing.T) {
 	// Con --prune, lo declarado nunca se propone borrar tras el fallo.
 	_, out := run("plan", "--prune")
 	for _, declared := range []string{"cities", "regions", "base", "rojo", "postgis"} {
-		if strings.Contains(out, "- ") && strings.Contains(out, "- layer "+recoveryWS+"/postgis/"+declared) {
+		if strings.Contains(out, "- layer "+recoveryWS+"/postgis/"+declared) {
 			t.Fatalf("--prune propone borrar lo declarado (%s):\n%s", declared, out)
 		}
 	}
