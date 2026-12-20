@@ -82,7 +82,7 @@ func TestIntegration_StyleAssets(t *testing.T) {
 	}
 	// Los ficheros del propio estilo (marker.sld/.xml) no cuentan como recursos.
 	if names, err := client.ListStyleAssets(ctx, ws); err != nil || !reflect.DeepEqual(names, []string{"flat.png"}) {
-		t.Fatalf("list = %v %v", names, err)
+		t.Fatalf("list = %v %v\nrespuesta cruda: %s", names, err, rawListing(t, ws))
 	}
 	if err := client.DeleteStyleAsset(ctx, ws, "flat.png"); err != nil {
 		t.Fatal(err)
@@ -150,4 +150,19 @@ func redPixels(t *testing.T, u string) int {
 		}
 	}
 	return n
+}
+
+// rawListing devuelve la respuesta sin interpretar del listado del directorio de estilos.
+func rawListing(t *testing.T, ws string) string {
+	t.Helper()
+	req, _ := http.NewRequest(http.MethodGet, testenv.URL()+"/rest/resource/workspaces/"+ws+"/styles?operation=default", nil)
+	req.SetBasicAuth(testenv.User(), testenv.Pass())
+	req.Header.Set("Accept", "application/json")
+	resp, err := (&http.Client{Timeout: 30 * time.Second}).Do(req)
+	if err != nil {
+		return err.Error()
+	}
+	defer resp.Body.Close()
+	b, _ := io.ReadAll(resp.Body)
+	return resp.Status + " " + resp.Header.Get("Content-Type") + "\n" + string(b)
 }
