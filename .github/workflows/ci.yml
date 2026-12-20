@@ -72,8 +72,16 @@ jobs:
       - run: go run github.com/securego/gosec/v2/cmd/gosec@v2.22.10 -quiet ./...
 
   integration:
+    name: integration (GeoServer ${{ matrix.geoserver }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # Keep in sync with GEOSERVER_VERSIONS in the Makefile.
+        geoserver: ["2.28.5", "2.25.4", "2.24.4"]
+    env:
+      GEOSERVER_VERSION: ${{ matrix.geoserver }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5

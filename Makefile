@@ -44,6 +44,7 @@ stack-down:
 # Integration tests contra GeoServer + PostGIS reales. Cada ejecución usa un
 # proyecto compose único y puertos libres (aislada de otras ejecuciones) y
 # elimina siempre el stack, incluso si fallan los tests o se interrumpe.
+# GEOSERVER_VERSION=2.24.4 make test-integration prueba otra versión.
 test-integration:
 	./scripts/integration.sh
 

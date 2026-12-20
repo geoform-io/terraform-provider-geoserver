@@ -27,7 +27,7 @@ services:
     networks: [geoform]
 
   geoserver:
-    image: kartoza/geoserver:2.28.5
+    image: kartoza/geoserver:${GEOSERVER_VERSION:-2.28.5}
     environment:
       GEOSERVER_ADMIN_USER: admin
       GEOSERVER_ADMIN_PASSWORD: geoserver

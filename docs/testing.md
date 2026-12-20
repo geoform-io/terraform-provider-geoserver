@@ -67,3 +67,8 @@ acepta `COMPOSE_PROJECT_NAME`, `GEOFORM_TEST_GEOSERVER_PORT` (18080) y
    `password_env` en un datastore no se detecta en `plan` (se aplica si cambia otra cosa).
 3. **Fuerza bruta.** GeoServer retrasa 1–5 s las respuestas 401 (brute-force prevention); la verificación de
    rotación con una contraseña errónea sufre ese retraso.
+
+## Versiones de GeoServer
+
+`make test-integration` y `make testacc` usan 2.28.5 por defecto; `GEOSERVER_VERSION=2.24.4 make test-integration`
+prueba otra. CI ejecuta integración y aceptación sobre 2.28.5, 2.25.4 y 2.24.4.
