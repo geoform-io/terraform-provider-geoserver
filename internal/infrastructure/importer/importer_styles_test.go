@@ -10,7 +10,7 @@ import (
 	"github.com/neocaos/geoform/internal/infrastructure/storage"
 )
 
-const importedSLD = `<sld:StyledLayerDescriptor xmlns:sld="http://www.opengis.net/sld" version="1.0.0"/>`
+const importedSLD = `<sld:StyledLayerDescriptor xmlns:sld="http://www.opengis.net/sld" version="1.0.0"><sld:NamedLayer><sld:Name>n</sld:Name><sld:UserStyle><sld:FeatureTypeStyle><sld:Rule><sld:PolygonSymbolizer><sld:Fill><sld:CssParameter name="fill">#ff0000</sld:CssParameter></sld:Fill></sld:PolygonSymbolizer></sld:Rule></sld:FeatureTypeStyle></sld:UserStyle></sld:NamedLayer></sld:StyledLayerDescriptor>`
 
 // styledSource añade estilos y grupos a fakeSource (workspace "demo").
 type styledSource struct{ fakeSource }

@@ -1,4 +1,4 @@
-.PHONY: test-race security build build-cli install fmt vet test test-integration stack-up stack-down testacc testacc-all up down
+.PHONY: lint-sld test-race security build build-cli install fmt vet test test-integration stack-up stack-down testacc testacc-all up down
 
 BINARY       := terraform-provider-geoserver
 COMPOSE_TEST  = docker compose -f docker-compose.test.yml
@@ -46,6 +46,11 @@ stack-down:
 # elimina siempre el stack, incluso si fallan los tests o se interrumpe.
 test-integration:
 	./scripts/integration.sh
+
+# Valida los SLD del repositorio (ver `geoform lint-sld`). En CI: LINT_SLD_FLAGS="--format github".
+LINT_SLD_FLAGS ?=
+lint-sld:
+	go run ./cmd/geoform lint-sld --strict $(LINT_SLD_FLAGS) test/testdata/sld examples/cli/styles
 
 # Unit tests con detector de carreras.
 test-race:

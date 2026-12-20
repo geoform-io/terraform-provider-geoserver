@@ -173,7 +173,7 @@ workspaces:
     styles:
       - name: rojo
         sld: |
-          <StyledLayerDescriptor version="1.0.0"/>
+          <StyledLayerDescriptor xmlns="http://www.opengis.net/sld" version="1.0.0"><NamedLayer><Name>n</Name><UserStyle><FeatureTypeStyle><Rule><PolygonSymbolizer><Fill><CssParameter name="fill">#ff0000</CssParameter></Fill></PolygonSymbolizer></Rule></FeatureTypeStyle></UserStyle></NamedLayer></StyledLayerDescriptor>
     layergroups:
       - name: base
         title: Base
@@ -209,7 +209,7 @@ func TestLoadFile_StyleFileRelativeToConfig(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(dir, "styles"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "styles", "a.sld"), []byte(`<StyledLayerDescriptor/>`), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "styles", "a.sld"), []byte(minSLD), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	cfg := "workspaces:\n  - name: demo\n    styles:\n      - name: a\n        file: styles/a.sld\n"
@@ -221,7 +221,7 @@ func TestLoadFile_StyleFileRelativeToConfig(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(d.Styles) != 1 || d.Styles[0].SLD != `<StyledLayerDescriptor/>` {
+	if len(d.Styles) != 1 || d.Styles[0].SLD != minSLD {
 		t.Errorf("styles: %+v", d.Styles)
 	}
 }
@@ -241,5 +241,20 @@ func TestParse_StyleAndGroupErrors(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%s: err = %v, want %q", name, err, c.want)
 		}
+	}
+}
+
+const minSLD = `<sld:StyledLayerDescriptor xmlns:sld="http://www.opengis.net/sld" version="1.0.0"><sld:NamedLayer><sld:Name>n</sld:Name><sld:UserStyle><sld:FeatureTypeStyle><sld:Rule><sld:PolygonSymbolizer><sld:Fill><sld:CssParameter name="fill">#ff0000</sld:CssParameter></sld:Fill></sld:PolygonSymbolizer></sld:Rule></sld:FeatureTypeStyle></sld:UserStyle></sld:NamedLayer></sld:StyledLayerDescriptor>`
+
+func TestLoadFile_RejectsInvalidSLD(t *testing.T) {
+	cfg := "workspaces:\n  - name: demo\n    styles:\n      - name: rojo\n        sld: |\n          " +
+		strings.Replace(minSLD, "#ff0000", "rojo", 1) + "\n"
+	path := filepath.Join(t.TempDir(), "geoform.yaml")
+	if err := os.WriteFile(path, []byte(cfg), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_, err := storage.LoadFile(path, func(string) string { return "" })
+	if err == nil || !strings.Contains(err.Error(), "workspaces[0].styles[0].sld") || !strings.Contains(err.Error(), "color") {
+		t.Fatalf("se esperaba un error de SLD con ruta, got %v", err)
 	}
 }

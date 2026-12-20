@@ -16,12 +16,14 @@ import (
 
 	"github.com/neocaos/geoform/internal/domain/style"
 	"github.com/neocaos/geoform/internal/geoserver"
+	"github.com/neocaos/geoform/internal/sld"
 )
 
 var (
-	_ resource.Resource                = (*styleResource)(nil)
-	_ resource.ResourceWithConfigure   = (*styleResource)(nil)
-	_ resource.ResourceWithImportState = (*styleResource)(nil)
+	_ resource.ResourceWithValidateConfig = (*styleResource)(nil)
+	_ resource.Resource                   = (*styleResource)(nil)
+	_ resource.ResourceWithConfigure      = (*styleResource)(nil)
+	_ resource.ResourceWithImportState    = (*styleResource)(nil)
 )
 
 type styleResource struct {
@@ -164,4 +166,21 @@ func (r *styleResource) ImportState(ctx context.Context, req resource.ImportStat
 	}
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("workspace"), parts[0])...)
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("name"), parts[1])...)
+}
+
+// ValidateConfig lint-ea el SLD en `terraform validate`/plan, antes de llamar
+// a GeoServer. Solo los errores fallan; los avisos se muestran como tales.
+func (r *styleResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	var doc types.String
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("sld"), &doc)...)
+	if resp.Diagnostics.HasError() || doc.IsNull() || doc.IsUnknown() {
+		return
+	}
+	for _, is := range sld.Lint([]byte(doc.ValueString())) {
+		if is.Severity == sld.Error {
+			resp.Diagnostics.AddAttributeError(path.Root("sld"), "Invalid SLD", is.String())
+		} else {
+			resp.Diagnostics.AddAttributeWarning(path.Root("sld"), "SLD warning", is.String())
+		}
+	}
 }

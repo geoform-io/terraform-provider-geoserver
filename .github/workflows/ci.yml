@@ -2,8 +2,15 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # Las ramas de trabajo ejecutan la CI sin necesidad de abrir una PR.
+    branches: [main, "claude/**"]
   pull_request:
+  workflow_dispatch:
+
+# Una ejecución nueva cancela la anterior del mismo ref (push + PR no se pisan).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -21,6 +28,17 @@ jobs:
       - run: go vet ./...
       - run: go build ./...
       - run: make test
+
+  # Valida los SLD del repositorio (fixtures y ejemplos) con `geoform lint-sld`;
+  # los errores salen como anotaciones en la PR. --strict: los avisos también fallan.
+  sld-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+      - run: make lint-sld LINT_SLD_FLAGS="--format github"
 
   # Unit tests con detector de carreras.
   race:

@@ -45,6 +45,30 @@ Besides PostGIS, the file can declare file-based stores (see
 (GeoTIFF) with their `coverages:`. They take part in `plan`, `apply` and
 `--prune` like any other resource.
 
+### `geoform lint-sld`: validar estilos SLD
+
+Los estilos son la parte más frágil de configurar un GeoServer: un error en el
+XML solo aparece al subirlo, con un mensaje poco claro. `lint-sld` los comprueba
+offline (sin GeoServer) e indica fichero, línea y ruta del elemento:
+
+```sh
+./geoform lint-sld styles/                      # un directorio (recursivo) o ficheros .sld
+./geoform lint-sld --strict --format github styles/   # CI: avisos fallan; anotaciones de GitHub
+./geoform lint-sld --format json styles/ciudades.sld
+```
+
+Detecta XML mal formado y `<!DOCTYPE>` (XXE); raíz, `version` (1.0.0/1.1.0) y espacios
+de nombres (`ogc:` en filtros, `se:` en SLD 1.1.0); estructura (hijos no permitidos,
+`FeatureTypeStyle` sin `Rule`, `Filter` junto a `ElseFilter`); filtros (aridad de los
+operadores, atributos de `PropertyIsLike`); valores (colores `#RRGGBB`, opacidades 0-1,
+anchos, `stroke-dasharray`, escalas, `WellKnownName`, `ColorMap`) y `ExternalGraphic`
+sin `Format`/`xlink:href`. Propone la corrección más parecida ("¿quisiste decir…?").
+Salida `0` sin errores (con `--strict`, sin avisos tampoco), `3` en caso contrario.
+
+No es una validación XSD completa (no hay descarga de esquemas ni dependencias C).
+Se aplica automáticamente en `validate`/`plan`/`apply` a los `styles:` del YAML (solo
+errores) y, en Terraform, a `geoserver_style.sld` en `terraform validate`/`plan`.
+
 ### `geoform import`
 
 Reads an existing GeoServer (workspaces, PostGIS/GeoPackage/shapefile datastores, GeoTIFF coverage stores and their layers)

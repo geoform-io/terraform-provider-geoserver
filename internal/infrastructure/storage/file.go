@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	sldpkg "github.com/neocaos/geoform/internal/sld"
 	"io"
 	"os"
 	"path/filepath"
@@ -274,6 +275,18 @@ func buildStyles(out *application.Desired, w fileWorkspace, wp, baseDir string,
 			sld = string(b)
 		case st.SLD == "":
 			bad(sp, "file o sld es obligatorio")
+			continue
+		}
+		field := sp + ".sld"
+		if st.File != "" {
+			field = sp + ".file"
+		}
+		failed := false
+		for _, is := range sldpkg.Errors(sldpkg.Lint([]byte(sld))) {
+			bad(field, "SLD inválido (estilo %q): %s", st.Name, is.String()[len("error: "):])
+			failed = true
+		}
+		if failed {
 			continue
 		}
 		out.Styles = append(out.Styles, style.Style{Workspace: w.Name, Name: st.Name, SLD: sld})
