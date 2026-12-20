@@ -84,3 +84,14 @@ func TestClient_ListStyleAssets_NoDirectory(t *testing.T) {
 		t.Fatalf("list = %v %v", names, err)
 	}
 }
+
+func TestClient_ListStyleAssets_XML(t *testing.T) {
+	client := newRawClient(t, func(w http.ResponseWriter, r *http.Request) {
+		io.WriteString(w, `<?xml version="1.0" encoding="UTF-8"?><ResourceDirectory name="styles"><parent><path>/workspaces/acme</path></parent>
+<children><child><name>a.png</name><link href="x" rel="alternate"/></child><child><name>rojo.sld</name></child><child><name>icons</name></child></children></ResourceDirectory>`)
+	})
+	names, err := client.ListStyleAssets(context.Background(), "acme")
+	if err != nil || !reflect.DeepEqual(names, []string{"a.png"}) {
+		t.Fatalf("list = %v %v", names, err)
+	}
+}

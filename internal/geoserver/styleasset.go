@@ -1,8 +1,10 @@
 package geoserver
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"encoding/xml"
 	"fmt"
 	"mime"
 	"net/http"
@@ -103,15 +105,7 @@ func (c *Client) ListStyleAssets(ctx context.Context, workspace string) ([]strin
 	if err != nil {
 		return nil, err
 	}
-	var resp struct {
-		Dir struct {
-			Children json.RawMessage `json:"children"`
-		} `json:"ResourceDirectory"`
-	}
-	if err := json.Unmarshal(body, &resp); err != nil {
-		return nil, fmt.Errorf("geoserver: decoding style resource listing: %w", err)
-	}
-	names, err := decodeNameList(resp.Dir.Children, "child")
+	names, err := parseResourceListing(body)
 	if err != nil {
 		return nil, err
 	}
@@ -122,4 +116,35 @@ func (c *Client) ListStyleAssets(ctx context.Context, workspace string) ([]strin
 		}
 	}
 	return out, nil
+}
+
+// parseResourceListing extrae los nombres de un listado de directorio de la API
+// de recursos. Según la versión de GeoServer la respuesta es JSON o XML aunque
+// se pida JSON, así que se aceptan ambos.
+func parseResourceListing(body []byte) ([]string, error) {
+	trimmed := bytes.TrimSpace(body)
+	if bytes.HasPrefix(trimmed, []byte("<")) {
+		var dir struct {
+			Children []struct {
+				Name string `xml:"name"`
+			} `xml:"children>child"`
+		}
+		if err := xml.Unmarshal(trimmed, &dir); err != nil {
+			return nil, fmt.Errorf("geoserver: decoding style resource listing: %w", err)
+		}
+		names := make([]string, 0, len(dir.Children))
+		for _, c := range dir.Children {
+			names = append(names, c.Name)
+		}
+		return names, nil
+	}
+	var resp struct {
+		Dir struct {
+			Children json.RawMessage `json:"children"`
+		} `json:"ResourceDirectory"`
+	}
+	if err := json.Unmarshal(trimmed, &resp); err != nil {
+		return nil, fmt.Errorf("geoserver: decoding style resource listing: %w", err)
+	}
+	return decodeNameList(resp.Dir.Children, "child")
 }
