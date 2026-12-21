@@ -37,7 +37,10 @@ export GEOSERVER_USER="${GEOSERVER_USER:-admin}"
 export GEOSERVER_PASS="${GEOSERVER_PASS:-geoserver}"
 echo "== GeoServer en $GEOSERVER_URL"
 
-args=(-count=1 -tags=integration -timeout 20m)
+# -p 1: todos los paquetes comparten el mismo GeoServer. En paralelo, la caché de
+# teselas (GWC) que crea un paquete y los stores GeoPackage de otro dejan a
+# GeoServer sin responder más de 60 s en los runners de CI.
+args=(-p 1 -count=1 -tags=integration -timeout 20m)
 [ -n "${GEOFORM_IT_RUN:-}" ] && args+=(-run "$GEOFORM_IT_RUN")
 # shellcheck disable=SC2086
 go test "${args[@]}" ${GEOFORM_IT_PKGS:-./internal/...} -v
