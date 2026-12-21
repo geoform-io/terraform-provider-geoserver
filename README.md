@@ -6,9 +6,11 @@ Terraform.
 
 > Status: early development. Available: `geoserver_workspace`, `geoserver_postgis_datastore`,
 > `geoserver_featuretype`, `geoserver_geopackage_datastore`, `geoserver_shapefile_datastore`,
-> `geoserver_geotiff_coveragestore`, `geoserver_coverage`.
+> `geoserver_geotiff_coveragestore`, `geoserver_coverage`, `geoserver_wms_store`, `geoserver_wms_layer`, `geoserver_style_asset`, `geoserver_sql_view`.
 
 ## `geoform` CLI
+
+> ¿Quieres verlo funcionar? [`make demo`](development/demo.md): importa un GeoServer existente, plan sin cambios, detecta un cambio manual y lo corrige (necesita Docker).
 
 Standalone declarative CLI: describe workspaces, PostGIS datastores and layers in
 YAML, preview the diff and reconcile GeoServer idempotently. It shares the REST
@@ -44,6 +46,30 @@ Besides PostGIS, the file can declare file-based stores (see
 `type: shapefile` datastores with a `file:` URL, and raster `coveragestores:`
 (GeoTIFF) with their `coverages:`. They take part in `plan`, `apply` and
 `--prune` like any other resource.
+
+### `geoform lint-sld`: validar estilos SLD
+
+Los estilos son la parte más frágil de configurar un GeoServer: un error en el
+XML solo aparece al subirlo, con un mensaje poco claro. `lint-sld` los comprueba
+offline (sin GeoServer) e indica fichero, línea y ruta del elemento:
+
+```sh
+./geoform lint-sld styles/                      # un directorio (recursivo) o ficheros .sld
+./geoform lint-sld --strict --format github styles/   # CI: avisos fallan; anotaciones de GitHub
+./geoform lint-sld --format json styles/ciudades.sld
+```
+
+Detecta XML mal formado y `<!DOCTYPE>` (XXE); raíz, `version` (1.0.0/1.1.0) y espacios
+de nombres (`ogc:` en filtros, `se:` en SLD 1.1.0); estructura (hijos no permitidos,
+`FeatureTypeStyle` sin `Rule`, `Filter` junto a `ElseFilter`); filtros (aridad de los
+operadores, atributos de `PropertyIsLike`); valores (colores `#RRGGBB`, opacidades 0-1,
+anchos, `stroke-dasharray`, escalas, `WellKnownName`, `ColorMap`) y `ExternalGraphic`
+sin `Format`/`xlink:href`. Propone la corrección más parecida ("¿quisiste decir…?").
+Salida `0` sin errores (con `--strict`, sin avisos tampoco), `3` en caso contrario.
+
+No es una validación XSD completa (no hay descarga de esquemas ni dependencias C).
+Se aplica automáticamente en `validate`/`plan`/`apply` a los `styles:` del YAML (solo
+errores) y, en Terraform, a `geoserver_style.sld` en `terraform validate`/`plan`.
 
 ### `geoform import`
 
@@ -195,6 +221,25 @@ current value rather than resetting it. Destroying a feature type also deletes
 its layer and removes it from any layer groups, since GeoServer cannot delete
 one without the other.
 
+**`geoserver_sql_view`**
+
+A SQL query of a JDBC data store (PostGIS...) published as a layer (GeoServer's "virtual table").
+
+| Attribute      | Type         | Notes                                                                                   |
+|----------------|--------------|-----------------------------------------------------------------------------------------|
+| `workspace`, `datastore`, `name` | string | Required; changing any replaces the view. `name` is also the layer name.  |
+| `sql`          | string       | Required. `SELECT` without trailing `;`. Use `%param%` for request parameters.          |
+| `key_column`   | string       | Optional. Unique column used as feature id.                                             |
+| `escape_sql`   | bool         | Optional, default `false`.                                                              |
+| `geometry`     | object       | Optional: `name`, `type` (`Point`, `MultiPolygon`, `Geometry`...), `srid`.              |
+| `parameters`   | list(object) | Optional: `name`, `default_value`, `regexp_validator` (always set it: it prevents SQL injection). |
+| `title`, `abstract`, `srs`, `enabled` | | As in `geoserver_featuretype`.                                           |
+
+Import with `terraform import geoserver_sql_view.v acme/pg/big_cities`; a feature type that is not a SQL
+view is rejected (use `geoserver_featuretype`). Other metadata of the layer is preserved on update, and
+bounding boxes are recomputed only when `sql`, `geometry` or `srs` change. Clients pass parameter values
+with `viewparams=min:2000000`. Not yet in the CLI YAML or `geoform import`.
+
 **`geoserver_style`**
 
 An SLD style scoped to a workspace.
@@ -212,6 +257,22 @@ re-serialization of the XML is ignored). Assign it to a layer with
 `default_style = "<workspace>:<name>"` on `geoserver_featuretype` (a plain
 `<name>` refers to a global style). Destroying a style detaches it from the
 layers that use it.
+
+**`geoserver_style_asset`**
+
+A support file of a workspace's styles (icon, SVG, font), stored in its `styles` directory
+so an SLD can reference it with a relative path (`<OnlineResource xlink:href="icons/marker.png"/>`).
+
+| Attribute        | Type   | Notes                                                                                   |
+|------------------|--------|-----------------------------------------------------------------------------------------|
+| `workspace`      | string | Required. Changing it replaces the file.                                                |
+| `name`           | string | Required. Relative path, e.g. `marker.png` or `icons/marker.png`. `.sld`/`.xml`/`.css` are refused (use `geoserver_style`). Changing it replaces the file. |
+| `content_base64` | string | Required. E.g. `filebase64("marker.png")`. Drift is detected by content.                |
+| `content_sha256` | string | Computed.                                                                               |
+| `id`             | string | Computed, `<workspace>/<name>`.                                                         |
+
+Import with `terraform import geoserver_style_asset.marker acme/icons/marker.png`. Needs the
+`/rest/resource` API (GeoServer 2.15+). Not yet available in the CLI YAML or `geoform import`.
 
 **`geoserver_layer_group`**
 
@@ -317,6 +378,23 @@ In the CLI, changing a datastore's `type` is applied in place (its connection
 parameters are replaced); published layer names are unique per workspace across
 vector layers and coverages, which `validate` checks.
 
+### Cascaded WMS
+
+Republish layers of a remote WMS server through GeoServer. Terraform provider only
+for now (not yet in the CLI YAML or `geoform import`).
+
+**`geoserver_wms_store`**: `workspace`, `name` (both replace on change), `description`,
+`enabled` (default `true`), `capabilities_url` (required, `http(s)://`, reachable from
+GeoServer), `user`, `password` (sensitive, never read back), and the optional
+`max_connections`, `read_timeout`, `connect_timeout` (chosen by GeoServer if unset).
+Import with `terraform import geoserver_wms_store.remote acme/remote`. Destroy
+refuses while layers remain.
+
+**`geoserver_wms_layer`**: `workspace`, `wmsstore`, `name` (replace on change),
+`native_name` (remote layer name, default `name`), `title`, `abstract`, `srs`, `enabled`.
+Import with `terraform import geoserver_wms_layer.roads acme/remote/roads`.
+Destroying it also deletes its layer.
+
 The test and dev stacks mount the tiny fixtures in
 [`test/testdata/stores`](test/testdata/stores) (`places.gpkg`, `places.shp`,
 `dem.tif`, all EPSG:4326) at `/data/stores` inside GeoServer; the integration and
@@ -368,7 +446,7 @@ examples/               example configurations
 ```
 
 
-Ver [docs/release.md](docs/release.md) para el proceso de releases.
+Ver [development/release.md](development/release.md) para el proceso de releases.
 
 ## Stack de desarrollo (Kartoza + PostGIS)
 
@@ -397,7 +475,7 @@ make test-integration   # levanta docker-compose.test.yml, ejecuta go test -tags
 Cada ejecución de `make test-integration` usa un proyecto de compose único y puertos libres, y elimina
 el stack siempre, así que varias ejecuciones en paralelo no se pisan. Los tests leen `GEOSERVER_URL`,
 `GEOSERVER_USER` y `GEOSERVER_PASS` (los exporta `scripts/integration.sh`). Variables, tests de seguridad,
-postura de seguridad de la CLI y limitaciones conocidas: [docs/testing.md](docs/testing.md).
+postura de seguridad de la CLI y limitaciones conocidas: [development/testing.md](development/testing.md).
 `make stack-up` / `make stack-down` levantan/borran el stack de tests a mano.
 
 ## License

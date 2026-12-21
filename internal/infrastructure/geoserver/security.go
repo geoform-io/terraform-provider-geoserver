@@ -5,8 +5,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/neocaos/geoform/internal/domain/security"
-	gs "github.com/neocaos/geoform/internal/geoserver"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/security"
+	gs "github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
 )
 
 // SecurityRepository adapta Client a security.Repository.

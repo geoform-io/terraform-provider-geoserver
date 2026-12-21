@@ -2,8 +2,15 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # Las ramas de trabajo ejecutan la CI sin necesidad de abrir una PR.
+    branches: [main, "claude/**"]
   pull_request:
+  workflow_dispatch:
+
+# Una ejecución nueva cancela la anterior del mismo ref (push + PR no se pisan).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -21,6 +28,17 @@ jobs:
       - run: go vet ./...
       - run: go build ./...
       - run: make test
+
+  # Valida los SLD del repositorio (fixtures y ejemplos) con `geoform lint-sld`;
+  # los errores salen como anotaciones en la PR. --strict: los avisos también fallan.
+  sld-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+      - run: make lint-sld LINT_SLD_FLAGS="--format github"
 
   # Unit tests con detector de carreras.
   race:
@@ -54,14 +72,48 @@ jobs:
       - run: go run github.com/securego/gosec/v2/cmd/gosec@v2.22.10 -quiet ./...
 
   integration:
+    name: integration (GeoServer ${{ matrix.geoserver }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # Keep in sync with GEOSERVER_VERSIONS in the Makefile.
+        geoserver: ["2.28.5", "2.25.4", "2.24.4"]
+    env:
+      GEOSERVER_VERSION: ${{ matrix.geoserver }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version-file: go.mod
       - run: make test-integration
+
+  # docs/ (Registry de Terraform) se genera con tfplugindocs: debe estar al día.
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+        with:
+          terraform_wrapper: false
+      - run: make docs
+      - name: docs/ al día
+        run: test -z "$(git status --porcelain docs)" || (git status --short docs && echo "Ejecuta 'make docs' y commitea docs/" && exit 1)
+
+  # La demo del README (scripts/demo.sh) es también un test: si se rompe, falla.
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+      - run: make demo
 
   acceptance:
     name: acceptance (GeoServer ${{ matrix.geoserver }})

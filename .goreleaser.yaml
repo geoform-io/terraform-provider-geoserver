@@ -43,7 +43,7 @@ archives:
     files: [LICENSE]
 
 checksum:
-  name_template: "geoform_{{ .Version }}_SHA256SUMS"
+  name_template: "terraform-provider-geoserver_{{ .Version }}_SHA256SUMS"
   algorithm: sha256
 
 # La firma GPG (requerida por el registry público) solo se activa si hay clave.

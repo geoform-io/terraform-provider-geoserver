@@ -33,6 +33,11 @@ func sldMediaType(sld string) string {
 
 // doRaw envía body tal cual (no JSON) y devuelve el cuerpo de la respuesta.
 func (c *Client) doRaw(ctx context.Context, method, path, contentType, accept string, body []byte, wantStatus int) ([]byte, error) {
+	return c.doRawAny(ctx, method, path, contentType, accept, body, wantStatus)
+}
+
+// doRawAny es doRaw aceptando varios códigos de estado como éxito.
+func (c *Client) doRawAny(ctx context.Context, method, path, contentType, accept string, body []byte, wantStatuses ...int) ([]byte, error) {
 	var rd io.Reader
 	if body != nil {
 		rd = bytes.NewReader(body)
@@ -54,7 +59,11 @@ func (c *Client) doRaw(ctx context.Context, method, path, contentType, accept st
 		return nil, fmt.Errorf("geoserver: %s %s: %w", method, path, err)
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode != wantStatus {
+	ok := false
+	for _, w := range wantStatuses {
+		ok = ok || resp.StatusCode == w
+	}
+	if !ok {
 		msg, _ := io.ReadAll(io.LimitReader(resp.Body, maxErrorBody))
 		return nil, &APIError{Method: method, Path: path, StatusCode: resp.StatusCode, Body: strings.TrimSpace(string(msg))}
 	}
@@ -108,6 +117,20 @@ func (c *Client) ListStyles(ctx context.Context, workspace string) ([]string, er
 		return nil, err
 	}
 	return decodeNameList(resp.Styles, "style")
+}
+
+// StyleExists reports whether the style exists. An empty workspace means a
+// global style.
+func (c *Client) StyleExists(ctx context.Context, workspace, name string) (bool, error) {
+	path := "/styles/" + url.PathEscape(name)
+	if workspace != "" {
+		path = stylePath(workspace, name)
+	}
+	_, err := c.doRaw(ctx, http.MethodGet, path+".json?quietOnNotFound=true", "", "application/json", nil, http.StatusOK)
+	if IsNotFound(err) {
+		return false, nil
+	}
+	return err == nil, err
 }
 
 // StyleRef references a style; Workspace is empty for global styles.

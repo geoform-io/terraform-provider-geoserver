@@ -1,4 +1,4 @@
-.PHONY: test-race security build build-cli install fmt vet test test-integration stack-up stack-down testacc testacc-all up down
+.PHONY: docs demo lint-sld test-race security build build-cli install fmt vet test test-integration stack-up stack-down testacc testacc-all up down
 
 BINARY       := terraform-provider-geoserver
 COMPOSE_TEST  = docker compose -f docker-compose.test.yml
@@ -34,7 +34,7 @@ test:
 
 # Stack de tests (Kartoza GeoServer + PostGIS) para uso manual. Puertos y
 # proyecto configurables: COMPOSE_PROJECT_NAME, GEOFORM_TEST_GEOSERVER_PORT,
-# GEOFORM_TEST_POSTGIS_PORT (ver docs/testing.md).
+# GEOFORM_TEST_POSTGIS_PORT (ver development/testing.md).
 stack-up:
 	$(COMPOSE_TEST) up -d --wait --wait-timeout 300
 
@@ -44,8 +44,23 @@ stack-down:
 # Integration tests contra GeoServer + PostGIS reales. Cada ejecución usa un
 # proyecto compose único y puertos libres (aislada de otras ejecuciones) y
 # elimina siempre el stack, incluso si fallan los tests o se interrumpe.
+# GEOSERVER_VERSION=2.24.4 make test-integration prueba otra versión.
 test-integration:
 	./scripts/integration.sh
+
+# Regenera la documentación del Registry de Terraform (docs/) desde el schema y examples/.
+# Necesita el CLI de terraform. CI comprueba que docs/ está al día.
+docs:
+	go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs@v0.22.0 generate --provider-name geoserver --rendered-provider-name GeoServer
+
+# Demo reproducible: import -> plan sin cambios -> deriva -> apply (necesita Docker). Ver development/demo.md.
+demo:
+	./scripts/demo.sh
+
+# Valida los SLD del repositorio (ver `geoform lint-sld`). En CI: LINT_SLD_FLAGS="--format github".
+LINT_SLD_FLAGS ?=
+lint-sld:
+	go run ./cmd/geoform lint-sld --strict $(LINT_SLD_FLAGS) test/testdata/sld examples/cli/styles
 
 # Unit tests con detector de carreras.
 test-race:

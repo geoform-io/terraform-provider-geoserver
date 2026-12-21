@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/neocaos/geoform/internal/geoserver"
+	"github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
 )
 
 // Environment variables used when the matching provider attribute is unset.
@@ -123,6 +123,10 @@ func (p *geoserverProvider) Resources(_ context.Context) []func() resource.Resou
 		NewShapefileDataStoreResource,
 		NewGeoTIFFCoverageStoreResource,
 		NewCoverageResource,
+		NewWMSStoreResource,
+		NewWMSLayerResource,
+		NewStyleAssetResource,
+		NewSQLViewResource,
 	}
 }
 

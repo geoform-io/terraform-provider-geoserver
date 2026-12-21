@@ -4,9 +4,9 @@ import (
 	"context"
 	"strings"
 
-	"github.com/neocaos/geoform/internal/domain/layergroup"
-	"github.com/neocaos/geoform/internal/domain/style"
-	gs "github.com/neocaos/geoform/internal/geoserver"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/layergroup"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/style"
+	gs "github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
 )
 
 // StyleRepository adapta Client a style.Repository.

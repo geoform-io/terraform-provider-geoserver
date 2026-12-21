@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/neocaos/geoform/internal/application"
-	"github.com/neocaos/geoform/internal/domain/security"
-	"github.com/neocaos/geoform/internal/infrastructure/memory"
+	"github.com/neocaos/terraform-provider-geoserver/internal/application"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/security"
+	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/memory"
 )
 
 func secReconciler(s *memory.Store, sec *memory.SecurityStore) *application.Reconciler {

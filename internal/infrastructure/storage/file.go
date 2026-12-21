@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	sldpkg "github.com/neocaos/terraform-provider-geoserver/internal/sld"
 	"io"
 	"os"
 	"path/filepath"
@@ -13,11 +14,11 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/neocaos/geoform/internal/application"
-	"github.com/neocaos/geoform/internal/domain/layer"
-	"github.com/neocaos/geoform/internal/domain/layergroup"
-	"github.com/neocaos/geoform/internal/domain/style"
-	"github.com/neocaos/geoform/internal/domain/workspace"
+	"github.com/neocaos/terraform-provider-geoserver/internal/application"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/layer"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/layergroup"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/style"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/workspace"
 )
 
 // Formato del fichero (los campos desconocidos son un error):
@@ -274,6 +275,18 @@ func buildStyles(out *application.Desired, w fileWorkspace, wp, baseDir string,
 			sld = string(b)
 		case st.SLD == "":
 			bad(sp, "file o sld es obligatorio")
+			continue
+		}
+		field := sp + ".sld"
+		if st.File != "" {
+			field = sp + ".file"
+		}
+		failed := false
+		for _, is := range sldpkg.Errors(sldpkg.Lint([]byte(sld))) {
+			bad(field, "SLD inválido (estilo %q): %s", st.Name, is.String()[len("error: "):])
+			failed = true
+		}
+		if failed {
 			continue
 		}
 		out.Styles = append(out.Styles, style.Style{Workspace: w.Name, Name: st.Name, SLD: sld})

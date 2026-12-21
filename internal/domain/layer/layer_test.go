@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/neocaos/geoform/internal/domain/layer"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/layer"
 )
 
 type fakeRepo struct {

@@ -5,8 +5,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/neocaos/geoform/internal/infrastructure/importer"
-	"github.com/neocaos/geoform/internal/infrastructure/storage"
+	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/importer"
+	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/storage"
 )
 
 // header se antepone al YAML generado.

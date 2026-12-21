@@ -12,17 +12,17 @@ import (
 	"net/url"
 	"os"
 
-	"github.com/neocaos/geoform/internal/application"
-	"github.com/neocaos/geoform/internal/domain/coverage"
-	"github.com/neocaos/geoform/internal/domain/datastore"
-	"github.com/neocaos/geoform/internal/domain/layer"
-	"github.com/neocaos/geoform/internal/domain/layergroup"
-	"github.com/neocaos/geoform/internal/domain/security"
-	"github.com/neocaos/geoform/internal/domain/style"
-	"github.com/neocaos/geoform/internal/domain/workspace"
-	gs "github.com/neocaos/geoform/internal/geoserver"
-	gsrepo "github.com/neocaos/geoform/internal/infrastructure/geoserver"
-	"github.com/neocaos/geoform/internal/infrastructure/importer"
+	"github.com/neocaos/terraform-provider-geoserver/internal/application"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/coverage"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/datastore"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/layer"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/layergroup"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/security"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/style"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/workspace"
+	gs "github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
+	gsrepo "github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/geoserver"
+	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/importer"
 )
 
 // Códigos de salida.
@@ -140,6 +140,7 @@ Comandos:
   plan       Muestra los cambios necesarios sin aplicarlos
   apply      Aplica los cambios (idempotente)
   import     Lee un GeoServer existente y genera el YAML (--output, --workspace, --force)
+  lint-sld   Valida ficheros SLD sin contactar con GeoServer (--strict, --format text|json|github)
 
 Opciones comunes (plan, apply):
   --file      Fichero YAML (por defecto geoform.yaml)
@@ -173,6 +174,8 @@ func Run(e Env) int {
 		return runApply(e, args)
 	case "import":
 		return runImport(e, args)
+	case "lint-sld":
+		return runLintSLD(e, args)
 	case "help", "-h", "--help":
 		fmt.Fprint(e.Stdout, usage)
 		return ExitOK

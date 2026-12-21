@@ -6,10 +6,11 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"testing"
 
-	"github.com/neocaos/geoform/internal/geoserver"
+	"github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
 )
 
 const stylesURL = "/geoserver/rest/workspaces/acme/styles"
@@ -125,5 +126,32 @@ func TestClient_LayerDefaultStyle(t *testing.T) {
 	}
 	if ds := put["layer"]["defaultStyle"]; ds["name"] != "red" || ds["workspace"] != "acme" {
 		t.Errorf("body = %v", put)
+	}
+}
+
+func TestClient_StyleExists(t *testing.T) {
+	var paths []string
+	client := newRawClient(t, func(w http.ResponseWriter, r *http.Request) {
+		paths = append(paths, r.URL.Path)
+		if strings.Contains(r.URL.Path, "missing") {
+			http.NotFound(w, r)
+			return
+		}
+		io.WriteString(w, `{"style":{"name":"x"}}`)
+	})
+	ctx := context.Background()
+	for _, tc := range []struct {
+		ws, name string
+		want     bool
+	}{{"", "polygon", true}, {"acme", "rojo", true}, {"", "missing", false}, {"acme", "missing", false}} {
+		got, err := client.StyleExists(ctx, tc.ws, tc.name)
+		if err != nil || got != tc.want {
+			t.Errorf("StyleExists(%q,%q) = %v, %v; want %v", tc.ws, tc.name, got, err, tc.want)
+		}
+	}
+	want := []string{"/geoserver/rest/styles/polygon.json", "/geoserver/rest/workspaces/acme/styles/rojo.json",
+		"/geoserver/rest/styles/missing.json", "/geoserver/rest/workspaces/acme/styles/missing.json"}
+	if !reflect.DeepEqual(paths, want) {
+		t.Errorf("paths = %v, want %v", paths, want)
 	}
 }

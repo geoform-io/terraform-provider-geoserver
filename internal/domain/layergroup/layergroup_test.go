@@ -3,7 +3,7 @@ package layergroup_test
 import (
 	"testing"
 
-	"github.com/neocaos/geoform/internal/domain/layergroup"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/layergroup"
 )
 
 func TestValidate(t *testing.T) {

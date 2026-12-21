@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/neocaos/geoform/internal/domain/style"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/style"
 )
 
 const sld = `<StyledLayerDescriptor version="1.0.0"/>`

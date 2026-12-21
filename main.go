@@ -7,7 +7,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 
-	"github.com/neocaos/geoform/internal/provider"
+	"github.com/neocaos/terraform-provider-geoserver/internal/provider"
 )
 
 // version is set at build time with -ldflags "-X main.version=...".
