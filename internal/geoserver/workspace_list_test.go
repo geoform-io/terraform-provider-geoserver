@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/geoserver"
 )
 
 func TestListWorkspaces(t *testing.T) {

@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/geoserver"
 )
 
 // Fixtures de test/testdata/stores, montados en /data/stores del contenedor

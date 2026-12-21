@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/geoserver"
 )
 
 // newTestClient starts a server running handler after checking the request

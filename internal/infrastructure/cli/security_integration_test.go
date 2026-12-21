@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	gs "github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
-	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/cli"
-	"github.com/neocaos/terraform-provider-geoserver/internal/testenv"
+	gs "github.com/geoform-io/terraform-provider-geoserver/internal/geoserver"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/infrastructure/cli"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/testenv"
 )
 
 const itSecConfig = `

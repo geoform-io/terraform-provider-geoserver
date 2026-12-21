@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/storage"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/infrastructure/storage"
 )
 
 func env(m map[string]string) func(string) string { return func(k string) string { return m[k] } }

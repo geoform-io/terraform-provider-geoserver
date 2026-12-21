@@ -4,7 +4,7 @@ import (
 	"context"
 	"sort"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/coverage"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/coverage"
 )
 
 // Coverage devuelve el repositorio de almacenes raster y coverages.

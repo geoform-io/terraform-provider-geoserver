@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/geoserver"
 )
 
 const groupsURL = "/geoserver/rest/workspaces/acme/layergroups"

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/application"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/application"
 )
 
 func runApply(e Env, args []string) int {

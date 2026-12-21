@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/coverage"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/datastore"
-	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/storage"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/coverage"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/datastore"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/infrastructure/storage"
 )
 
 const storesYAML = `

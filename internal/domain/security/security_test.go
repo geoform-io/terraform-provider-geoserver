@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/security"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/security"
 )
 
 func TestRule_KeyAndParse(t *testing.T) {

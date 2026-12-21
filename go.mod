@@ -1,4 +1,4 @@
-module github.com/neocaos/terraform-provider-geoserver
+module github.com/geoform-io/terraform-provider-geoserver
 
 go 1.26.12
 

@@ -3,8 +3,8 @@ package storage
 import (
 	"fmt"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/application"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/security"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/application"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/security"
 )
 
 // Sección opcional de seguridad del fichero (si falta, no se gestiona):

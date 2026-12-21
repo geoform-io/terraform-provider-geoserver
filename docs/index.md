@@ -15,7 +15,7 @@ Manages GeoServer configuration through its REST API.
 terraform {
   required_providers {
     geoserver = {
-      source = "neocaos/geoserver"
+      source = "geoform-io/geoserver"
     }
   }
 }

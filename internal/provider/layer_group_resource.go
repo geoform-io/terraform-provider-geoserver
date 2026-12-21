@@ -17,8 +17,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/layergroup"
-	"github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/layergroup"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/geoserver"
 )
 
 var (

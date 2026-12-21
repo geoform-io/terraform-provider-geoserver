@@ -10,8 +10,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/style"
-	"github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/style"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/geoserver"
 )
 
 func testAccSLD(t *testing.T, name string) string {

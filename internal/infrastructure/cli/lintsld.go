@@ -10,7 +10,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/sld"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/sld"
 )
 
 // runLintSLD valida ficheros SLD (o directorios con *.sld) sin contactar con

@@ -3,8 +3,8 @@ package geoserver
 import (
 	"context"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/coverage"
-	gs "github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/coverage"
+	gs "github.com/geoform-io/terraform-provider-geoserver/internal/geoserver"
 )
 
 // CoverageRepository adapta Client a coverage.Repository (raster).

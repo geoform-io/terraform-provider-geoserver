@@ -4,8 +4,8 @@ import (
 	"context"
 	"sort"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/layergroup"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/style"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/layergroup"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/style"
 )
 
 // Style devuelve el repositorio de estilos.
