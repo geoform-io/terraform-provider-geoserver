@@ -7,6 +7,7 @@ Terraform.
 > Status: early development. Available: `geoserver_workspace`, `geoserver_postgis_datastore`,
 > `geoserver_featuretype`, `geoserver_geopackage_datastore`, `geoserver_shapefile_datastore`,
 > `geoserver_geotiff_coveragestore`, `geoserver_coverage`, `geoserver_wms_store`, `geoserver_wms_layer`, `geoserver_style_asset`, `geoserver_sql_view`,
+> `geoserver_wms_settings`, `geoserver_wfs_settings`, `geoserver_wcs_settings`,
 > `geoserver_gwc_layer`, `geoserver_gwc_gridset`.
 
 ## `geoform` CLI
@@ -353,7 +354,10 @@ security:
 |-----------------------------------|---------------------------------------------------------------------------------|------------------------|
 | `geoserver_security_role`         | `name` (replaces on change)                                                     | role name              |
 | `geoserver_security_user`         | `name`, `password` (sensitive), `enabled` (default `true`), `roles` (set)       | user name (no password)|
-| `geoserver_security_layer_rule`    | `workspace`, `layer` (`*` = all), `access` (`read`/`write`), `roles` (set)      | `<ws>.<layer>.<r\|w>`  |
+| `geoserver_security_layer_rule`    | `workspace`, `layer` (`*` = all), `access` (`read`/`write`/`admin`), `roles` (set) | `<ws>.<layer>.<r\|w\|a>` |
+| `geoserver_security_group`        | `name`, `members` (set of users), `roles` (set, inherited by members)           | group name             |
+| `geoserver_security_service_rule` | `service` (`wms`, `wfs`... or `*`), `method` (default `*`), `roles` (set)       | `<service>.<method>`   |
+| `geoserver_security_catalog_mode` | `mode` (`HIDE`/`MIXED`/`CHALLENGE`); one per GeoServer, destroy resets to `HIDE` | `catalog`              |
 
 Behaviour notes:
 
@@ -366,8 +370,11 @@ Behaviour notes:
   built-in `ADMIN`, `GROUP_ADMIN`, `ROLE_AUTHENTICATED`, `ROLE_ANONYMOUS` and
   `*` are always accepted).
 - Rule workspace and layer names cannot contain `.` (GeoServer joins the rule
-  key with dots). Only `read` and `write` rules are managed; `admin` rules are
-  left alone.
+  key with dots). The CLI manages only `read` and `write` rules and leaves
+  `admin` rules alone; the Terraform provider also manages `admin` rules.
+- Groups, service rules and the catalog mode are available in the Terraform
+  provider only. A group's `members` and `roles` are authoritative when set and
+  left untouched when omitted; manage membership on the group, not on the user.
 - `--prune` with a `security:` section also deletes users and roles missing from
   the file, and rules of the declared workspaces. It never deletes the `admin`
   user, the `ADMIN`/`GROUP_ADMIN` roles, global rules (`*.*.r`) or rules of
@@ -433,6 +440,21 @@ refuses while layers remain.
 `native_name` (remote layer name, default `name`), `title`, `abstract`, `srs`, `enabled`.
 Import with `terraform import geoserver_wms_layer.roads acme/remote/roads`.
 Destroying it also deletes its layer.
+
+**`geoserver_wms_settings`, `geoserver_wfs_settings`, `geoserver_wcs_settings`**: service
+settings, global (no `workspace`) or for one workspace (`workspace`, replace on change).
+Common attributes: `enabled`, `title`, `abstract`, `maintainer`, `online_resource`, `fees`,
+`access_constraints`, `keywords`, `srs` (advertised CRSs), `cite_compliant`, `verbose`,
+`schema_base_url`. WMS adds `bbox_for_each_crs`, `interpolation`, `dynamic_styling_disabled`
+and the limits `max_buffer`, `max_request_memory`, `max_rendering_time`,
+`max_rendering_errors`; WFS adds `service_level`, `max_features`, `feature_bounding`,
+`hits_ignore_max_features`, `canonical_schema_location`, `encode_feature_member`; WCS adds
+`max_input_memory`, `max_output_memory`, `subsampling_enabled`, `gml_prefixing`, `lat_lon`.
+Only the attributes written in the configuration are changed; the rest keep GeoServer's
+value. Destroying the global settings only drops them from the state; destroying a
+workspace's settings deletes them and the workspace falls back to the global ones. Import
+with `terraform import geoserver_wms_settings.global global` or
+`terraform import geoserver_wms_settings.acme workspaces/acme`.
 
 The test and dev stacks mount the tiny fixtures in
 [`test/testdata/stores`](test/testdata/stores) (`places.gpkg`, `places.shp`,
