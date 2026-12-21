@@ -8,10 +8,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/datastore"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/layer"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/workspace"
-	gs "github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/datastore"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/layer"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/workspace"
+	gs "github.com/geoform-io/terraform-provider-geoserver/internal/geoserver"
 )
 
 // WorkspaceRepository adapta Client a workspace.Repository.

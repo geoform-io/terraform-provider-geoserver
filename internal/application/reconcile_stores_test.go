@@ -6,12 +6,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/application"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/coverage"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/datastore"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/layer"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/workspace"
-	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/memory"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/application"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/coverage"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/datastore"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/layer"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/workspace"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/infrastructure/memory"
 )
 
 func newRasterReconciler(s *memory.Store) *application.Reconciler {

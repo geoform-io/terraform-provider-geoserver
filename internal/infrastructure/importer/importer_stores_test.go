@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	gs "github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
-	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/importer"
-	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/storage"
+	gs "github.com/geoform-io/terraform-provider-geoserver/internal/geoserver"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/infrastructure/importer"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/infrastructure/storage"
 )
 
 // rasterSource añade almacenes raster a fakeSource.

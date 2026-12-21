@@ -1,8 +1,8 @@
 package geoserver
 
 import (
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/datastore"
-	gs "github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/datastore"
+	gs "github.com/geoform-io/terraform-provider-geoserver/internal/geoserver"
 )
 
 // kindOf deduce el tipo de datastore de Geoform a partir de lo que devuelve GeoServer.

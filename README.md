@@ -130,7 +130,7 @@ Behaviour notes:
 terraform {
   required_providers {
     geoserver = {
-      source = "neocaos/geoserver"
+      source = "geoform-io/geoserver"
     }
   }
 }
@@ -429,7 +429,7 @@ it in `~/.terraformrc`:
 ```hcl
 provider_installation {
   dev_overrides {
-    "neocaos/geoserver" = "/home/<you>/go/bin"
+    "geoform-io/geoserver" = "/home/<you>/go/bin"
   }
   direct {}
 }

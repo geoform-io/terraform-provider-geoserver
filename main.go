@@ -7,7 +7,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/provider"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/provider"
 )
 
 // version is set at build time with -ldflags "-X main.version=...".
@@ -19,7 +19,7 @@ func main() {
 	flag.Parse()
 
 	err := providerserver.Serve(context.Background(), provider.New(version), providerserver.ServeOpts{
-		Address: "registry.terraform.io/neocaos/geoserver",
+		Address: "registry.terraform.io/geoform-io/geoserver",
 		Debug:   debug,
 	})
 	if err != nil {

@@ -1,7 +1,7 @@
 terraform {
   required_providers {
     geoserver = {
-      source = "neocaos/geoserver"
+      source = "geoform-io/geoserver"
     }
   }
 }

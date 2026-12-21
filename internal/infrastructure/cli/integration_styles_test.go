@@ -5,14 +5,14 @@ package cli_test
 import (
 	"bytes"
 	"context"
-	"github.com/neocaos/terraform-provider-geoserver/internal/testenv"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/testenv"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	gs "github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
-	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/cli"
+	gs "github.com/geoform-io/terraform-provider-geoserver/internal/geoserver"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/infrastructure/cli"
 )
 
 const itStylesConfig = `

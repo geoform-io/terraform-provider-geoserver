@@ -3,7 +3,7 @@ package datastore_test
 import (
 	"testing"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/datastore"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/datastore"
 )
 
 func TestDatastore_ValidateFileTypes(t *testing.T) {

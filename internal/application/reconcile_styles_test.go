@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/application"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/layer"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/layergroup"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/style"
-	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/memory"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/application"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/layer"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/layergroup"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/style"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/infrastructure/memory"
 )
 
 const sldA = `<StyledLayerDescriptor version="1.0.0"><A/></StyledLayerDescriptor>`

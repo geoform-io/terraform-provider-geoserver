@@ -11,7 +11,7 @@
 # Si ya tienes una clave de firma, exporta KEY_ID=<id> y se reutiliza en vez de crear otra.
 set -euo pipefail
 
-repo="${1:-neocaos/terraform-provider-geoserver}"
+repo="${1:-geoform-io/terraform-provider-geoserver}"
 command -v gpg >/dev/null || { echo "Falta gpg" >&2; exit 1; }
 command -v gh  >/dev/null || { echo "Falta gh (GitHub CLI)" >&2; exit 1; }
 

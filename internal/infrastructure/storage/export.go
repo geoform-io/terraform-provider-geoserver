@@ -7,7 +7,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/application"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/application"
 )
 
 var nonEnv = regexp.MustCompile(`[^A-Z0-9]+`)

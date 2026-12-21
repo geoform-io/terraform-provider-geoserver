@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/geoserver"
 )
 
 const featureTypesURL = "/geoserver/rest/workspaces/acme/datastores/pg/featuretypes"

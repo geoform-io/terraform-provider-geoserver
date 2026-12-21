@@ -12,17 +12,17 @@ import (
 	"net/url"
 	"os"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/application"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/coverage"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/datastore"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/layer"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/layergroup"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/security"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/style"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/workspace"
-	gs "github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
-	gsrepo "github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/geoserver"
-	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/importer"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/application"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/coverage"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/datastore"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/layer"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/layergroup"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/security"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/style"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/workspace"
+	gs "github.com/geoform-io/terraform-provider-geoserver/internal/geoserver"
+	gsrepo "github.com/geoform-io/terraform-provider-geoserver/internal/infrastructure/geoserver"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/infrastructure/importer"
 )
 
 // Códigos de salida.

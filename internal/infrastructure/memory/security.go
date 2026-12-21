@@ -5,7 +5,7 @@ import (
 	"sort"
 	"sync"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/security"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/security"
 )
 
 // SecurityStore es un security.Repository en memoria para tests. Registra las

@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/application"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/coverage"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/datastore"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/application"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/coverage"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/datastore"
 )
 
 type fileCoverageStore struct {

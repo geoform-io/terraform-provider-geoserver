@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/coverage"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/coverage"
 )
 
 // WithCoverage habilita la gestión de almacenes raster (GeoTIFF) y coverages.

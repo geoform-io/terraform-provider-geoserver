@@ -5,18 +5,18 @@ package geoserver_test
 import (
 	"context"
 	"errors"
-	"github.com/neocaos/terraform-provider-geoserver/internal/testenv"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/testenv"
 	"os"
 	"reflect"
 	"testing"
 
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/datastore"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/layer"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/layergroup"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/style"
-	"github.com/neocaos/terraform-provider-geoserver/internal/domain/workspace"
-	gs "github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
-	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/geoserver"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/datastore"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/layer"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/layergroup"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/style"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/domain/workspace"
+	gs "github.com/geoform-io/terraform-provider-geoserver/internal/geoserver"
+	"github.com/geoform-io/terraform-provider-geoserver/internal/infrastructure/geoserver"
 )
 
 func readSLD(t *testing.T, name string) string {
