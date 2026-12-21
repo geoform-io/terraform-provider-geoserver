@@ -45,9 +45,10 @@ Pendiente, requiere tu cuenta de GitHub y del Registry:
    Repository name). Es obligatorio: el Registry solo acepta `terraform-provider-<nombre>`.
    GitHub redirige el nombre antiguo. Después: `git remote set-url origin git@github.com:neocaos/terraform-provider-geoserver.git`.
 2. **Integrar la rama en `main`** (el tag debe apuntar a un commit con `.goreleaser.yaml` y `docs/`).
-3. **Clave GPG**: `gpg --quick-generate-key "Geoform releases" rsa4096 sign 2y`, exporta la privada
-   (`gpg --armor --export-secret-keys <id>`) al secret `GPG_PRIVATE_KEY` del repo, y la **pública**
-   (`gpg --armor --export <id>`) en registry.terraform.io → User Settings → Signing Keys.
+3. **Clave GPG**: ejecuta `scripts/setup-signing.sh` en tu máquina (genera la clave, guarda el secret
+   `GPG_PRIVATE_KEY` y te imprime la pública). Pega la pública en
+   registry.terraform.io → User Settings → Signing Keys (namespace `neocaos`). No la generes en un
+   entorno efímero.
 4. **Tag**: `git tag v0.1.0 && git push origin v0.1.0`. El workflow `Release` crea la release de
    GitHub firmada (no draft), con los zips, `SHA256SUMS`, `.sig` y el manifiesto.
 5. **Alta**: registry.terraform.io → Publish → Provider → elige `neocaos/terraform-provider-geoserver`.
