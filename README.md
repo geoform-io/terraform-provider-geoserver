@@ -6,7 +6,8 @@ Terraform.
 
 > Status: early development. Available: `geoserver_workspace`, `geoserver_postgis_datastore`,
 > `geoserver_featuretype`, `geoserver_geopackage_datastore`, `geoserver_shapefile_datastore`,
-> `geoserver_geotiff_coveragestore`, `geoserver_coverage`, `geoserver_wms_store`, `geoserver_wms_layer`, `geoserver_style_asset`, `geoserver_sql_view`.
+> `geoserver_geotiff_coveragestore`, `geoserver_coverage`, `geoserver_wms_store`, `geoserver_wms_layer`, `geoserver_style_asset`, `geoserver_sql_view`,
+> `geoserver_wms_settings`, `geoserver_wfs_settings`, `geoserver_wcs_settings`.
 
 ## `geoform` CLI
 
@@ -394,6 +395,21 @@ refuses while layers remain.
 `native_name` (remote layer name, default `name`), `title`, `abstract`, `srs`, `enabled`.
 Import with `terraform import geoserver_wms_layer.roads acme/remote/roads`.
 Destroying it also deletes its layer.
+
+**`geoserver_wms_settings`, `geoserver_wfs_settings`, `geoserver_wcs_settings`**: service
+settings, global (no `workspace`) or for one workspace (`workspace`, replace on change).
+Common attributes: `enabled`, `title`, `abstract`, `maintainer`, `online_resource`, `fees`,
+`access_constraints`, `keywords`, `srs` (advertised CRSs), `cite_compliant`, `verbose`,
+`schema_base_url`. WMS adds `bbox_for_each_crs`, `interpolation`, `dynamic_styling_disabled`
+and the limits `max_buffer`, `max_request_memory`, `max_rendering_time`,
+`max_rendering_errors`; WFS adds `service_level`, `max_features`, `feature_bounding`,
+`hits_ignore_max_features`, `canonical_schema_location`, `encode_feature_member`; WCS adds
+`max_input_memory`, `max_output_memory`, `subsampling_enabled`, `gml_prefixing`, `lat_lon`.
+Only the attributes written in the configuration are changed; the rest keep GeoServer's
+value. Destroying the global settings only drops them from the state; destroying a
+workspace's settings deletes them and the workspace falls back to the global ones. Import
+with `terraform import geoserver_wms_settings.global global` or
+`terraform import geoserver_wms_settings.acme workspaces/acme`.
 
 The test and dev stacks mount the tiny fixtures in
 [`test/testdata/stores`](test/testdata/stores) (`places.gpkg`, `places.shp`,
