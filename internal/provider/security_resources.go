@@ -386,10 +386,10 @@ func (r *layerRuleResource) Metadata(_ context.Context, req resource.MetadataReq
 func (r *layerRuleResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	replace := []planmodifier.String{stringplanmodifier.RequiresReplace()}
 	resp.Schema = schema.Schema{
-		Description: "A data access rule: which roles can read or write a layer, or every layer of a workspace.",
+		Description: "A data access rule: which roles can read, write or administer a layer, or every layer of a workspace.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
-				Description:   "GeoServer rule key, `<workspace>.<layer>.<r|w>`.",
+				Description:   "GeoServer rule key, `<workspace>.<layer>.<r|w|a>`.",
 				Computed:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
@@ -404,9 +404,9 @@ func (r *layerRuleResource) Schema(_ context.Context, _ resource.SchemaRequest, 
 				Validators: []validator.String{stringvalidator.RegexMatches(ruleSegmentRegexp, "must be `*` or a name without '.'")},
 			},
 			"access": schema.StringAttribute{
-				Description: "`read` or `write`. Changing it replaces the rule.",
+				Description: "`read`, `write` or `admin` (administer the workspace or layer through the web UI and REST). Changing it replaces the rule.",
 				Required:    true, PlanModifiers: replace,
-				Validators: []validator.String{stringvalidator.OneOf("read", "write")},
+				Validators: []validator.String{stringvalidator.OneOf("read", "write", "admin")},
 			},
 			"roles": schema.SetAttribute{
 				Description: "Roles granted the access; `*` means everyone.",
@@ -423,11 +423,11 @@ func (r *layerRuleResource) Configure(_ context.Context, req resource.ConfigureR
 	}
 }
 
+// accessModes maps the access attribute to GeoServer's rule suffix.
+var accessModes = map[string]string{"read": "r", "write": "w", "admin": "a"}
+
 func ruleKey(m layerRuleModel) string {
-	mode := "r"
-	if m.Access.ValueString() == "write" {
-		mode = "w"
-	}
+	mode := accessModes[m.Access.ValueString()]
 	return m.Workspace.ValueString() + "." + m.Layer.ValueString() + "." + mode
 }
 
@@ -500,21 +500,26 @@ func (r *layerRuleResource) Delete(ctx context.Context, req resource.DeleteReque
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	if err := r.client.DeleteLayerRule(ctx, ruleKey(state)); err != nil && !geoserver.IsNotFound(err) {
+	// GeoServer answers 409 when the rule is already gone.
+	if err := r.client.DeleteLayerRule(ctx, ruleKey(state)); err != nil && !geoserver.IsNotFound(err) && !geoserver.IsConflict(err) {
 		resp.Diagnostics.AddError("Error deleting layer rule", err.Error())
 	}
 }
 
-// ImportState imports by rule key: `<workspace>.<layer>.<r|w>`.
+// ImportState imports by rule key: `<workspace>.<layer>.<r|w|a>`.
 func (r *layerRuleResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	parts := strings.Split(req.ID, ".")
-	if len(parts) != 3 || (parts[2] != "r" && parts[2] != "w") {
-		resp.Diagnostics.AddError("Invalid import ID", "Expected `<workspace>.<layer>.<r|w>`, e.g. `demo.cities.r`.")
-		return
+	access := ""
+	if len(parts) == 3 {
+		for name, mode := range accessModes {
+			if parts[2] == mode {
+				access = name
+			}
+		}
 	}
-	access := "read"
-	if parts[2] == "w" {
-		access = "write"
+	if access == "" {
+		resp.Diagnostics.AddError("Invalid import ID", "Expected `<workspace>.<layer>.<r|w|a>`, e.g. `demo.cities.r`.")
+		return
 	}
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("workspace"), parts[0])...)
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("layer"), parts[1])...)

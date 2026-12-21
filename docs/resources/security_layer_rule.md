@@ -3,12 +3,12 @@
 page_title: "geoserver_security_layer_rule Resource - GeoServer"
 subcategory: ""
 description: |-
-  A data access rule: which roles can read or write a layer, or every layer of a workspace.
+  A data access rule: which roles can read, write or administer a layer, or every layer of a workspace.
 ---
 
 # geoserver_security_layer_rule (Resource)
 
-A data access rule: which roles can read or write a layer, or every layer of a workspace.
+A data access rule: which roles can read, write or administer a layer, or every layer of a workspace.
 
 ## Example Usage
 
@@ -35,14 +35,14 @@ resource "geoserver_security_layer_rule" "cities_write" {
 
 ### Required
 
-- `access` (String) `read` or `write`. Changing it replaces the rule.
+- `access` (String) `read`, `write` or `admin` (administer the workspace or layer through the web UI and REST). Changing it replaces the rule.
 - `layer` (String) Layer the rule applies to, or `*` for all the workspace's layers. Changing it replaces the rule.
 - `roles` (Set of String) Roles granted the access; `*` means everyone.
 - `workspace` (String) Workspace the rule applies to, or `*` for all. Changing it replaces the rule.
 
 ### Read-Only
 
-- `id` (String) GeoServer rule key, `<workspace>.<layer>.<r|w>`.
+- `id` (String) GeoServer rule key, `<workspace>.<layer>.<r|w|a>`.
 
 ## Import
 
@@ -51,6 +51,6 @@ Import is supported using the following syntax:
 The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
 
 ```shell
-# Rules are imported by key: <workspace>.<layer>.<r|w>
+# Rules are imported by key: <workspace>.<layer>.<r|w|a>
 terraform import geoserver_security_layer_rule.cities_write demo.cities.w
 ```

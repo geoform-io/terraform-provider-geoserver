@@ -314,7 +314,10 @@ security:
 |-----------------------------------|---------------------------------------------------------------------------------|------------------------|
 | `geoserver_security_role`         | `name` (replaces on change)                                                     | role name              |
 | `geoserver_security_user`         | `name`, `password` (sensitive), `enabled` (default `true`), `roles` (set)       | user name (no password)|
-| `geoserver_security_layer_rule`    | `workspace`, `layer` (`*` = all), `access` (`read`/`write`), `roles` (set)      | `<ws>.<layer>.<r\|w>`  |
+| `geoserver_security_layer_rule`    | `workspace`, `layer` (`*` = all), `access` (`read`/`write`/`admin`), `roles` (set) | `<ws>.<layer>.<r\|w\|a>` |
+| `geoserver_security_group`        | `name`, `members` (set of users), `roles` (set, inherited by members)           | group name             |
+| `geoserver_security_service_rule` | `service` (`wms`, `wfs`... or `*`), `method` (default `*`), `roles` (set)       | `<service>.<method>`   |
+| `geoserver_security_catalog_mode` | `mode` (`HIDE`/`MIXED`/`CHALLENGE`); one per GeoServer, destroy resets to `HIDE` | `catalog`              |
 
 Behaviour notes:
 
@@ -327,8 +330,11 @@ Behaviour notes:
   built-in `ADMIN`, `GROUP_ADMIN`, `ROLE_AUTHENTICATED`, `ROLE_ANONYMOUS` and
   `*` are always accepted).
 - Rule workspace and layer names cannot contain `.` (GeoServer joins the rule
-  key with dots). Only `read` and `write` rules are managed; `admin` rules are
-  left alone.
+  key with dots). The CLI manages only `read` and `write` rules and leaves
+  `admin` rules alone; the Terraform provider also manages `admin` rules.
+- Groups, service rules and the catalog mode are available in the Terraform
+  provider only. A group's `members` and `roles` are authoritative when set and
+  left untouched when omitted; manage membership on the group, not on the user.
 - `--prune` with a `security:` section also deletes users and roles missing from
   the file, and rules of the declared workspaces. It never deletes the `admin`
   user, the `ADMIN`/`GROUP_ADMIN` roles, global rules (`*.*.r`) or rules of
