@@ -144,7 +144,7 @@ resource "geoserver_security_layer_rule" "bad" {
 resource "geoserver_security_layer_rule" "bad" {
   workspace = "demo"
   layer     = "*"
-  access    = "admin"
+  access    = "delete"
   roles     = ["ROLE_X"]
 }`,
 				ExpectError: regexp.MustCompile(`must be one of`),
