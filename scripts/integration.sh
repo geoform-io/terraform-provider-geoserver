@@ -37,10 +37,34 @@ export GEOSERVER_USER="${GEOSERVER_USER:-admin}"
 export GEOSERVER_PASS="${GEOSERVER_PASS:-geoserver}"
 echo "== GeoServer en $GEOSERVER_URL"
 
-# -p 1: todos los paquetes comparten el mismo GeoServer. En paralelo, la caché de
-# teselas (GWC) que crea un paquete y los stores GeoPackage de otro dejan a
-# GeoServer sin responder más de 60 s en los runners de CI.
+# -p 1: todos los paquetes comparten el mismo GeoServer y se prueban en serie.
 args=(-p 1 -count=1 -tags=integration -timeout 20m)
 [ -n "${GEOFORM_IT_RUN:-}" ] && args+=(-run "$GEOFORM_IT_RUN")
+
+# Vigilante de diagnóstico: si GeoServer tarda más de 15 s en responder a la API
+# REST, pide a la JVM un volcado de hilos (SIGQUIT, sale en los logs del
+# contenedor) para ver qué lo bloquea. Se volcará como mucho 3 veces.
+watchdog() {
+  local dumps=0
+  while [ "$dumps" -lt 3 ]; do
+    sleep 5
+    if ! curl -fsS -m 15 -u "$GEOSERVER_USER:$GEOSERVER_PASS" "$GEOSERVER_URL/rest/about/version.json" >/dev/null 2>&1; then
+      echo "== [watchdog] GeoServer no responde en 15 s: volcado de hilos $((dumps + 1))" >&2
+      "${compose[@]}" exec -T -u 0 geoserver sh -c 'for d in /proc/[0-9]*; do grep -q java "$d/cmdline" 2>/dev/null && kill -QUIT "${d#/proc/}" && break; done' >/dev/null 2>&1 || true
+      dumps=$((dumps + 1))
+      sleep 20
+    fi
+  done
+}
+watchdog &
+watchdog_pid=$!
+
 # shellcheck disable=SC2086
 go test "${args[@]}" ${GEOFORM_IT_PKGS:-./internal/...} -v
+rc=$?
+kill "$watchdog_pid" 2>/dev/null
+if [ "$rc" -ne 0 ]; then
+  echo "== go test falló ($rc): logs de GeoServer (incluyen los volcados de hilos)"
+  "${compose[@]}" logs --no-color --tail=3000 geoserver
+fi
+exit "$rc"
