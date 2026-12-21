@@ -6,7 +6,8 @@ Terraform.
 
 > Status: early development. Available: `geoserver_workspace`, `geoserver_postgis_datastore`,
 > `geoserver_featuretype`, `geoserver_geopackage_datastore`, `geoserver_shapefile_datastore`,
-> `geoserver_geotiff_coveragestore`, `geoserver_coverage`, `geoserver_wms_store`, `geoserver_wms_layer`, `geoserver_style_asset`, `geoserver_sql_view`.
+> `geoserver_geotiff_coveragestore`, `geoserver_coverage`, `geoserver_wms_store`, `geoserver_wms_layer`, `geoserver_style_asset`, `geoserver_sql_view`,
+> `geoserver_gwc_layer`, `geoserver_gwc_gridset`.
 
 ## `geoform` CLI
 
@@ -239,6 +240,44 @@ Import with `terraform import geoserver_sql_view.v acme/pg/big_cities`; a featur
 view is rejected (use `geoserver_featuretype`). Other metadata of the layer is preserved on update, and
 bounding boxes are recomputed only when `sql`, `geometry` or `srs` change. Clients pass parameter values
 with `viewparams=min:2000000`. Not yet in the CLI YAML or `geoform import`.
+
+**`geoserver_gwc_layer`**
+
+Tile caching (GeoWebCache) of a layer or layer group: what is cached, where and for how long.
+
+| Attribute      | Type        | Notes                                                                                   |
+|----------------|-------------|-----------------------------------------------------------------------------------------|
+| `layer`        | string      | Required. `<workspace>:<layer>` or the layer group name; changing it replaces the resource. |
+| `enabled`      | bool        | Optional, default `true`.                                                               |
+| `mime_formats` | set(string) | Optional, default `image/png` and `image/jpeg`.                                         |
+| `grid_subsets` | set(object) | Optional, default `EPSG:4326` and `EPSG:900913`: `grid_set`, `extent` (`[minx, miny, maxx, maxy]`), `zoom_start`, `zoom_stop`, `min_cached_level`, `max_cached_level`. |
+| `metatile_width`, `metatile_height` | number | Optional, default `4`.                                                   |
+| `gutter`       | number      | Optional, default `0`.                                                                  |
+| `expire_cache` | number      | Optional. Seconds a tile stays valid on the server; `0` (default) forever, `-1` no server caching, `-2` never expires. |
+| `expire_clients` | number    | Optional. `Cache-Control: max-age` sent to clients; `0` (default) uses the WMS backend's, `-1` no-cache. |
+| `in_memory_cached` | bool    | Optional; unset keeps GeoServer's value.                                                |
+| `blob_store_id` | string     | Optional; unset uses the default blob store.                                            |
+
+GeoServer creates a tile layer with default settings when a layer is published; this resource takes
+it over (no import needed) and keeps parameter filters and other settings it does not manage.
+Destroying it disables caching for the layer and deletes its tiles. Import with
+`terraform import geoserver_gwc_layer.roads acme:roads`. Not yet in the CLI YAML or `geoform import`.
+
+**`geoserver_gwc_gridset`**
+
+A custom tile matrix (CRS, extent, zoom levels) for `geoserver_gwc_layer`.
+
+| Attribute      | Type         | Notes                                                                                  |
+|----------------|--------------|----------------------------------------------------------------------------------------|
+| `name`         | string       | Required; changing it replaces the gridset.                                            |
+| `srs`          | number       | Required EPSG code, e.g. `25830`.                                                      |
+| `extent`       | list(number) | Required, `[minx, miny, maxx, maxy]`.                                                  |
+| `resolutions` / `scale_denominators` | list(number) | Exactly one, one value per zoom level, coarsest first.           |
+| `scale_names`  | list(string) | Optional; GeoServer names levels `<name>:<n>` by default.                              |
+| `description`, `align_top_left`, `meters_per_unit`, `pixel_size` (`0.00028`), `tile_width`, `tile_height` (`256`), `y_coordinate_first` | | Optional. |
+
+Creating a gridset whose name already exists fails; import it with
+`terraform import geoserver_gwc_gridset.utm30 UTM30N`.
 
 **`geoserver_style`**
 
