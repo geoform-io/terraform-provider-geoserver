@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/neocaos/geoform/internal/geoserver"
+	"github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
 )
 
 func TestMetadata_VirtualTableRoundTrip(t *testing.T) {
@@ -86,5 +86,22 @@ func TestClient_CreateFeatureType_VirtualTable(t *testing.T) {
 	}
 	if strings.Contains(body, "metadata") {
 		t.Errorf("no debe enviarse metadata: %s", body)
+	}
+}
+
+// GeoServer serializa los valores por defecto numéricos como números JSON.
+func TestVirtualTable_NumericDefaultValue(t *testing.T) {
+	in := `{"name":"v","sql":"s","escapeSql":false,"parameter":[{"name":"a","defaultValue":700000},{"name":"b","defaultValue":true},{"name":"c","defaultValue":"x"},{"name":"d","defaultValue":null}]}`
+	var vt geoserver.VirtualTable
+	if err := json.Unmarshal([]byte(in), &vt); err != nil {
+		t.Fatal(err)
+	}
+	got := []string{string(vt.Parameters[0].DefaultValue), string(vt.Parameters[1].DefaultValue), string(vt.Parameters[2].DefaultValue), string(vt.Parameters[3].DefaultValue)}
+	if got[0] != "700000" || got[1] != "true" || got[2] != "x" || got[3] != "" {
+		t.Fatalf("defaultValue = %q", got)
+	}
+	out, _ := json.Marshal(vt.Parameters[0])
+	if string(out) != `{"name":"a","defaultValue":"700000"}` {
+		t.Errorf("se escribe como texto: %s", out)
 	}
 }

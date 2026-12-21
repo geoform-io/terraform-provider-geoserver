@@ -83,11 +83,32 @@ type VirtualTableGeometry struct {
 	SRID int    `json:"srid"`
 }
 
+// FlexString es un texto que, al leer, acepta también números y booleanos JSON:
+// GeoServer serializa el valor "700000" como número. Se escribe siempre como texto.
+type FlexString string
+
+func (f *FlexString) UnmarshalJSON(b []byte) error {
+	if len(b) > 0 && b[0] == '"' {
+		var s string
+		if err := json.Unmarshal(b, &s); err != nil {
+			return err
+		}
+		*f = FlexString(s)
+		return nil
+	}
+	if string(b) == "null" {
+		*f = ""
+		return nil
+	}
+	*f = FlexString(b) // número o booleano: su representación literal
+	return nil
+}
+
 // VirtualTableParam es un parámetro %nombre% de la consulta.
 type VirtualTableParam struct {
-	Name            string `json:"name"`
-	DefaultValue    string `json:"defaultValue"`
-	RegexpValidator string `json:"regexpValidator,omitempty"`
+	Name            string     `json:"name"`
+	DefaultValue    FlexString `json:"defaultValue"`
+	RegexpValidator string     `json:"regexpValidator,omitempty"`
 }
 
 // VirtualTable es una vista SQL: una consulta publicada como capa.

@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/neocaos/geoform/internal/geoserver"
+	"github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
 )
 
 // A workspace name doubles as its namespace prefix, which must be an XML NCName.

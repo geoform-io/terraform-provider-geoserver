@@ -89,6 +89,21 @@ jobs:
           go-version-file: go.mod
       - run: make test-integration
 
+  # docs/ (Registry de Terraform) se genera con tfplugindocs: debe estar al día.
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+        with:
+          terraform_wrapper: false
+      - run: make docs
+      - name: docs/ al día
+        run: test -z "$(git status --porcelain docs)" || (git status --short docs && echo "Ejecuta 'make docs' y commitea docs/" && exit 1)
+
   # La demo del README (scripts/demo.sh) es también un test: si se rompe, falla.
   demo:
     runs-on: ubuntu-latest

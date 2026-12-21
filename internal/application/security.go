@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/neocaos/geoform/internal/domain/security"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/security"
 )
 
 // SecurityDesired es el estado deseado de seguridad. Un puntero nil en

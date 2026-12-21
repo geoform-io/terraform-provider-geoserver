@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/neocaos/geoform/internal/geoserver"
-	"github.com/neocaos/geoform/internal/sld"
-	"github.com/neocaos/geoform/internal/testenv"
+	"github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
+	"github.com/neocaos/terraform-provider-geoserver/internal/sld"
+	"github.com/neocaos/terraform-provider-geoserver/internal/testenv"
 )
 
 func redSquarePNG(t *testing.T) []byte {

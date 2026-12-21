@@ -14,7 +14,7 @@ services:
       POSTGRES_PASSWORD: geopassword
       POSTGRES_DB: geoform
     ports:
-      - "${POSTGIS_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGIS_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./test/testdata/postgis/init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro
@@ -33,7 +33,7 @@ services:
       INSTALL_EXTENSIONS: "false"
       SAMPLE_DATA: "false"
     ports:
-      - "${GEOSERVER_PORT:-8080}:8080"
+      - "127.0.0.1:${GEOSERVER_PORT:-8080}:8080"
     volumes:
       - geoserver_data:/opt/geoserver/data_dir
       # Fixtures de ficheros (GeoPackage, shapefile, GeoTIFF), visibles en /data/stores.

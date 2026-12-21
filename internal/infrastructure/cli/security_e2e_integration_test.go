@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	gs "github.com/neocaos/geoform/internal/geoserver"
-	"github.com/neocaos/geoform/internal/infrastructure/cli"
-	"github.com/neocaos/geoform/internal/testenv"
+	gs "github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
+	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/cli"
+	"github.com/neocaos/terraform-provider-geoserver/internal/testenv"
 )
 
 // Pruebas end-to-end de seguridad: tras aplicar roles, usuarios y reglas se
@@ -303,7 +303,7 @@ func TestIntegration_SecurityEnforcement(t *testing.T) {
 	e.expectStatus(alice, apw2, "/"+e2eWS+"/wfs", wfsFeature("cities"), 200)
 	// OJO: no se afirma que la contraseña antigua de alice falle aquí. GeoServer
 	// cachea las autenticaciones correctas (también tras rotar, desactivar o
-	// borrar al usuario) hasta que caduca su caché; ver docs/testing.md. El
+	// borrar al usuario) hasta que caduca su caché; ver development/testing.md. El
 	// rechazo de la contraseña antigua se prueba con un usuario nunca autenticado
 	// antes de rotar (TestIntegration_PasswordRotationRejectsOldPassword).
 	if code, out := e.run("plan"); code != cli.ExitOK || !strings.Contains(out, "Sin cambios") {

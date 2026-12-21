@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/neocaos/geoform/internal/geoserver"
+	"github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
 )
 
 var (
@@ -194,7 +194,7 @@ func (m *sqlViewModel) virtualTable() geoserver.VirtualTable {
 	}
 	for _, p := range m.Parameters {
 		vt.Parameters = append(vt.Parameters, geoserver.VirtualTableParam{
-			Name: p.Name.ValueString(), DefaultValue: p.DefaultValue.ValueString(), RegexpValidator: p.RegexpValidator.ValueString()})
+			Name: p.Name.ValueString(), DefaultValue: geoserver.FlexString(p.DefaultValue.ValueString()), RegexpValidator: p.RegexpValidator.ValueString()})
 	}
 	return vt
 }
@@ -232,7 +232,7 @@ func (m *sqlViewModel) fromAPI(ft *geoserver.FeatureType) error {
 	m.Parameters = nil
 	for _, p := range vt.Parameters {
 		m.Parameters = append(m.Parameters, sqlViewParam{Name: types.StringValue(p.Name),
-			DefaultValue: types.StringValue(p.DefaultValue), RegexpValidator: nullIfEmpty(p.RegexpValidator)})
+			DefaultValue: types.StringValue(string(p.DefaultValue)), RegexpValidator: nullIfEmpty(p.RegexpValidator)})
 	}
 	m.Title = types.StringValue(ft.Title)
 	m.Abstract = nullIfEmpty(ft.Abstract)

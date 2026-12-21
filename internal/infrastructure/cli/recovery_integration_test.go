@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	gs "github.com/neocaos/geoform/internal/geoserver"
-	"github.com/neocaos/geoform/internal/infrastructure/cli"
-	"github.com/neocaos/geoform/internal/testenv"
+	gs "github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
+	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/cli"
+	"github.com/neocaos/terraform-provider-geoserver/internal/testenv"
 )
 
 const recoveryWS = "geoform_cli_recovery_it"

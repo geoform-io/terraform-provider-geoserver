@@ -10,7 +10,7 @@ Terraform.
 
 ## `geoform` CLI
 
-> ¿Quieres verlo funcionar? [`make demo`](docs/demo.md): importa un GeoServer existente, plan sin cambios, detecta un cambio manual y lo corrige (necesita Docker).
+> ¿Quieres verlo funcionar? [`make demo`](development/demo.md): importa un GeoServer existente, plan sin cambios, detecta un cambio manual y lo corrige (necesita Docker).
 
 Standalone declarative CLI: describe workspaces, PostGIS datastores and layers in
 YAML, preview the diff and reconcile GeoServer idempotently. It shares the REST
@@ -446,7 +446,7 @@ examples/               example configurations
 ```
 
 
-Ver [docs/release.md](docs/release.md) para el proceso de releases.
+Ver [development/release.md](development/release.md) para el proceso de releases.
 
 ## Stack de desarrollo (Kartoza + PostGIS)
 
@@ -475,7 +475,7 @@ make test-integration   # levanta docker-compose.test.yml, ejecuta go test -tags
 Cada ejecución de `make test-integration` usa un proyecto de compose único y puertos libres, y elimina
 el stack siempre, así que varias ejecuciones en paralelo no se pisan. Los tests leen `GEOSERVER_URL`,
 `GEOSERVER_USER` y `GEOSERVER_PASS` (los exporta `scripts/integration.sh`). Variables, tests de seguridad,
-postura de seguridad de la CLI y limitaciones conocidas: [docs/testing.md](docs/testing.md).
+postura de seguridad de la CLI y limitaciones conocidas: [development/testing.md](development/testing.md).
 `make stack-up` / `make stack-down` levantan/borran el stack de tests a mano.
 
 ## License

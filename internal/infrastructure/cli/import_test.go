@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	gs "github.com/neocaos/geoform/internal/geoserver"
-	"github.com/neocaos/geoform/internal/infrastructure/cli"
-	"github.com/neocaos/geoform/internal/infrastructure/importer"
-	"github.com/neocaos/geoform/internal/infrastructure/storage"
+	gs "github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
+	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/cli"
+	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/importer"
+	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/storage"
 )
 
 type stubSource struct{}

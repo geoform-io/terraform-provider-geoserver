@@ -1,4 +1,4 @@
-.PHONY: demo lint-sld test-race security build build-cli install fmt vet test test-integration stack-up stack-down testacc testacc-all up down
+.PHONY: docs demo lint-sld test-race security build build-cli install fmt vet test test-integration stack-up stack-down testacc testacc-all up down
 
 BINARY       := terraform-provider-geoserver
 COMPOSE_TEST  = docker compose -f docker-compose.test.yml
@@ -34,7 +34,7 @@ test:
 
 # Stack de tests (Kartoza GeoServer + PostGIS) para uso manual. Puertos y
 # proyecto configurables: COMPOSE_PROJECT_NAME, GEOFORM_TEST_GEOSERVER_PORT,
-# GEOFORM_TEST_POSTGIS_PORT (ver docs/testing.md).
+# GEOFORM_TEST_POSTGIS_PORT (ver development/testing.md).
 stack-up:
 	$(COMPOSE_TEST) up -d --wait --wait-timeout 300
 
@@ -48,7 +48,12 @@ stack-down:
 test-integration:
 	./scripts/integration.sh
 
-# Demo reproducible: import -> plan sin cambios -> deriva -> apply (necesita Docker). Ver docs/demo.md.
+# Regenera la documentación del Registry de Terraform (docs/) desde el schema y examples/.
+# Necesita el CLI de terraform. CI comprueba que docs/ está al día.
+docs:
+	go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs@v0.22.0 generate --provider-name geoserver --rendered-provider-name GeoServer
+
+# Demo reproducible: import -> plan sin cambios -> deriva -> apply (necesita Docker). Ver development/demo.md.
 demo:
 	./scripts/demo.sh
 

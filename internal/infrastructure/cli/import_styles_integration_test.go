@@ -5,14 +5,14 @@ package cli_test
 import (
 	"bytes"
 	"context"
-	"github.com/neocaos/geoform/internal/testenv"
+	"github.com/neocaos/terraform-provider-geoserver/internal/testenv"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	gs "github.com/neocaos/geoform/internal/geoserver"
-	"github.com/neocaos/geoform/internal/infrastructure/cli"
+	gs "github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
+	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/cli"
 )
 
 // apply con estilos y grupos, import y plan --prune: sin diff y sin propuestas

@@ -7,12 +7,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/neocaos/geoform/internal/application"
-	"github.com/neocaos/geoform/internal/domain/datastore"
-	"github.com/neocaos/geoform/internal/domain/layer"
-	"github.com/neocaos/geoform/internal/domain/workspace"
-	"github.com/neocaos/geoform/internal/infrastructure/cli"
-	"github.com/neocaos/geoform/internal/infrastructure/memory"
+	"github.com/neocaos/terraform-provider-geoserver/internal/application"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/datastore"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/layer"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/workspace"
+	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/cli"
+	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/memory"
 )
 
 const config = `

@@ -7,8 +7,8 @@ import (
 	"os"
 	"os/signal"
 
-	"github.com/neocaos/geoform/internal/application"
-	"github.com/neocaos/geoform/internal/infrastructure/storage"
+	"github.com/neocaos/terraform-provider-geoserver/internal/application"
+	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/storage"
 )
 
 // prepare carga la configuración y calcula el plan; compartido por plan y apply.

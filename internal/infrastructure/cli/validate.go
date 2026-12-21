@@ -3,7 +3,7 @@ package cli
 import (
 	"fmt"
 
-	"github.com/neocaos/geoform/internal/infrastructure/storage"
+	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/storage"
 )
 
 func runValidate(e Env, args []string) int {

@@ -5,7 +5,7 @@ package main
 import (
 	"os"
 
-	"github.com/neocaos/geoform/internal/infrastructure/cli"
+	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/cli"
 )
 
 func main() {

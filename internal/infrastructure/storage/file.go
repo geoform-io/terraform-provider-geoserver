@@ -6,7 +6,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
-	sldpkg "github.com/neocaos/geoform/internal/sld"
+	sldpkg "github.com/neocaos/terraform-provider-geoserver/internal/sld"
 	"io"
 	"os"
 	"path/filepath"
@@ -14,11 +14,11 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/neocaos/geoform/internal/application"
-	"github.com/neocaos/geoform/internal/domain/layer"
-	"github.com/neocaos/geoform/internal/domain/layergroup"
-	"github.com/neocaos/geoform/internal/domain/style"
-	"github.com/neocaos/geoform/internal/domain/workspace"
+	"github.com/neocaos/terraform-provider-geoserver/internal/application"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/layer"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/layergroup"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/style"
+	"github.com/neocaos/terraform-provider-geoserver/internal/domain/workspace"
 )
 
 // Formato del fichero (los campos desconocidos son un error):

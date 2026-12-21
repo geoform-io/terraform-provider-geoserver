@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/neocaos/geoform/internal/infrastructure/cli"
+	"github.com/neocaos/terraform-provider-geoserver/internal/infrastructure/cli"
 )
 
 // Secretos de prueba: ninguno debe aparecer jamás en stdout, stderr ni ficheros generados.

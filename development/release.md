@@ -16,8 +16,8 @@ Para linux, darwin y windows (amd64 y arm64):
 |-----------|-----------|
 | `geoform_<versión>_<os>_<arch>.tar.gz` (`.zip` en windows) | CLI `geoform` |
 | `terraform-provider-geoserver_<versión>_<os>_<arch>.zip` | provider de Terraform |
-| `geoform_<versión>_SHA256SUMS` | checksums de todos los artefactos |
-| `geoform_<versión>_SHA256SUMS.sig` | firma GPG (solo si hay clave configurada) |
+| `terraform-provider-geoserver_<versión>_SHA256SUMS` | checksums de todos los artefactos |
+| `terraform-provider-geoserver_<versión>_SHA256SUMS.sig` | firma GPG (solo si hay clave configurada) |
 | `terraform-registry-manifest.json` | manifiesto del registry (protocolo 6) |
 
 ## Firma GPG
@@ -38,7 +38,7 @@ Pendiente, y son decisiones de quien mantiene el repositorio (no se hacen desde 
 
 1. **Nombre del repositorio.** El Registry (y el de OpenTofu) solo acepta repositorios
    llamados `terraform-provider-<nombre>`, p. ej. `neocaos/terraform-provider-geoserver`.
-   Hoy el repo es `neocaos/geoform`, que aloja también la CLI. Opciones: renombrarlo, o
+   El repo se llama `neocaos/terraform-provider-geoserver` y aloja también la CLI `geoform`;
    publicar el provider desde un repo propio y dejar `geoform` para la CLI.
 2. **Clave GPG** en el secret `GPG_PRIVATE_KEY` (la release sin firma no sirve para el
    Registry) y su clave pública registrada en tu cuenta del Registry.

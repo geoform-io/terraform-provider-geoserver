@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/neocaos/geoform/internal/geoserver"
-	"github.com/neocaos/geoform/internal/testenv"
+	"github.com/neocaos/terraform-provider-geoserver/internal/geoserver"
+	"github.com/neocaos/terraform-provider-geoserver/internal/testenv"
 )
 
 // wfsCount devuelve cuántos features devuelve un GetFeature (con viewparams opcionales).
