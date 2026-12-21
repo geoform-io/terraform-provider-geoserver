@@ -221,7 +221,11 @@ func (m *sqlViewModel) fromAPI(ft *geoserver.FeatureType) error {
 	}
 	m.ID = types.StringValue(m.Workspace.ValueString() + "/" + m.DataStore.ValueString() + "/" + ft.Name)
 	m.Name = types.StringValue(ft.Name)
-	m.SQL = types.StringValue(vt.SQL)
+	// GeoServer añade un salto de línea final al guardar la consulta: se conserva
+	// el texto configurado si solo difiere en espacios en los extremos.
+	if cur := m.SQL.ValueString(); m.SQL.IsNull() || strings.TrimSpace(cur) != strings.TrimSpace(vt.SQL) {
+		m.SQL = types.StringValue(strings.TrimSpace(vt.SQL))
+	}
 	m.KeyColumn = nullIfEmpty(vt.KeyColumn)
 	m.EscapeSQL = types.BoolValue(vt.EscapeSQL)
 	m.Geometry = nil

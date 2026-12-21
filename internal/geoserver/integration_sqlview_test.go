@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strings"
 	"testing"
 	"time"
 
@@ -81,7 +82,7 @@ func TestIntegration_SQLView(t *testing.T) {
 		t.Fatal(err)
 	}
 	back, err := got.Metadata.VirtualTable()
-	if err != nil || back == nil || back.SQL != vt.SQL || back.KeyColumn != "id" || len(back.Geometry) != 1 ||
+	if err != nil || back == nil || strings.TrimSpace(back.SQL) != vt.SQL || back.KeyColumn != "id" || len(back.Geometry) != 1 ||
 		back.Geometry[0].Type != "Point" || len(back.Parameters) != 1 || back.Parameters[0].DefaultValue != "700000" {
 		t.Fatalf("vista SQL leída = %+v (%v)", back, err)
 	}

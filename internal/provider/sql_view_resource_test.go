@@ -41,6 +41,23 @@ func TestSQLViewModel_Mapping(t *testing.T) {
 		len(m.Parameters) != 2 || !m.Parameters[1].RegexpValidator.IsNull() {
 		t.Fatalf("mapeo inesperado: %+v", m)
 	}
+	// GeoServer devuelve el SQL con un salto de línea final: el texto configurado se conserva.
+	m.SQL = types.StringValue("select 1")
+	vt, _ := ft.Metadata.VirtualTable()
+	vt.SQL = "select 1\n"
+	if err := ft.Metadata.SetVirtualTable(*vt); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.fromAPI(ft); err != nil || m.SQL.ValueString() != "select 1" {
+		t.Fatalf("sql = %q (%v)", m.SQL.ValueString(), err)
+	}
+	// Un SQL realmente distinto (deriva) sí se refleja.
+	vt.SQL = "select 2\n"
+	_ = ft.Metadata.SetVirtualTable(*vt)
+	if err := m.fromAPI(ft); err != nil || m.SQL.ValueString() != "select 2" {
+		t.Fatalf("deriva no reflejada: %q (%v)", m.SQL.ValueString(), err)
+	}
+	m.SQL = types.StringValue("select 1")
 	back := m.virtualTable()
 	if back.SQL != "select 1" || back.KeyColumn != "id" || len(back.Geometry) != 1 || len(back.Parameters) != 2 || back.Parameters[0].RegexpValidator != "^[0-9]+$" {
 		t.Fatalf("virtualTable() = %+v", back)
