@@ -133,6 +133,8 @@ func (p *geoserverProvider) Resources(_ context.Context) []func() resource.Resou
 		NewWMSSettingsResource,
 		NewWFSSettingsResource,
 		NewWCSSettingsResource,
+		NewGWCGridSetResource,
+		NewGWCLayerResource,
 	}
 }
 

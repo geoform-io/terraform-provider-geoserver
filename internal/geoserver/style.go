@@ -38,11 +38,16 @@ func (c *Client) doRaw(ctx context.Context, method, path, contentType, accept st
 
 // doRawAny es doRaw aceptando varios códigos de estado como éxito.
 func (c *Client) doRawAny(ctx context.Context, method, path, contentType, accept string, body []byte, wantStatuses ...int) ([]byte, error) {
+	return c.doRawAt(ctx, c.restURL, method, path, contentType, accept, body, wantStatuses...)
+}
+
+// doRawAt es doRawAny contra otra raíz REST (p. ej. la de GeoWebCache).
+func (c *Client) doRawAt(ctx context.Context, base, method, path, contentType, accept string, body []byte, wantStatuses ...int) ([]byte, error) {
 	var rd io.Reader
 	if body != nil {
 		rd = bytes.NewReader(body)
 	}
-	req, err := http.NewRequestWithContext(ctx, method, c.restURL+path, rd)
+	req, err := http.NewRequestWithContext(ctx, method, base+path, rd)
 	if err != nil {
 		return nil, fmt.Errorf("geoserver: building %s %s request: %w", method, path, err)
 	}
