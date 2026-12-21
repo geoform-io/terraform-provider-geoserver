@@ -45,6 +45,10 @@ archives:
 checksum:
   name_template: "terraform-provider-geoserver_{{ .Version }}_SHA256SUMS"
   algorithm: sha256
+  # El registry exige que el manifiesto también figure en SHA256SUMS.
+  extra_files:
+    - glob: terraform-registry-manifest.json
+      name_template: "terraform-provider-geoserver_{{ .Version }}_manifest.json"
 
 # La firma GPG (requerida por el registry público) solo se activa si hay clave.
 signs:
@@ -53,10 +57,12 @@ signs:
     args: ["--batch", "--yes", "--local-user", "{{ .Env.GPG_FINGERPRINT }}", "--output", "${signature}", "--detach-sign", "${artifact}"]
 
 
-# Manifiesto del registry de Terraform, publicado como asset de la release.
+# Manifiesto del registry de Terraform. El registry solo lo reconoce con el nombre
+# terraform-provider-<nombre>_<versión>_manifest.json.
 release:
   extra_files:
     - glob: terraform-registry-manifest.json
+      name_template: "terraform-provider-geoserver_{{ .Version }}_manifest.json"
   draft: false
   prerelease: auto
 
