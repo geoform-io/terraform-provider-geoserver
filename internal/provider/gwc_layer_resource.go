@@ -18,7 +18,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setdefault"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -84,20 +84,8 @@ func (r *gwcLayerResource) Metadata(_ context.Context, req resource.MetadataRequ
 	resp.TypeName = req.ProviderTypeName + "_gwc_layer"
 }
 
-func defaultGridSubsets() types.Set {
-	elems := make([]attr.Value, 0, len(gwcDefaultGridSets))
-	for _, name := range gwcDefaultGridSets {
-		elems = append(elems, gridSubsetObject(geoserver.GWCGridSubset{GridSetName: name}))
-	}
-	return types.SetValueMust(gridSubsetObjectType, elems)
-}
-
 func (r *gwcLayerResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	level := []validator.Int64{int64validator.Between(0, 64)}
-	formats := make([]attr.Value, 0, len(gwcDefaultFormats))
-	for _, f := range gwcDefaultFormats {
-		formats = append(formats, types.StringValue(f))
-	}
 	resp.Schema = schema.Schema{
 		Description: "Tile caching (GeoWebCache) settings of a GeoServer layer or layer group: cached formats, " +
 			"gridsets, metatiling and expiration. By default GeoServer creates these settings when a layer is published; " +
@@ -123,21 +111,23 @@ func (r *gwcLayerResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 				Default:     booldefault.StaticBool(true),
 			},
 			"mime_formats": schema.SetAttribute{
-				Description: "Cached image formats, e.g. `image/png`, `image/png8`, `image/jpeg`, `image/vnd.jpeg-png` " +
-					"or `application/vnd.mapbox-vector-tile` (needs the vector tiles extension). Defaults to `image/png` and `image/jpeg`.",
-				ElementType: types.StringType,
-				Optional:    true,
-				Computed:    true,
-				Default:     setdefault.StaticValue(types.SetValueMust(types.StringType, formats)),
-				Validators:  []validator.Set{setvalidator.SizeAtLeast(1)},
+				Description: "Cached formats, e.g. `image/png`, `image/png8`, `image/jpeg`, `image/vnd.jpeg-png` " +
+					"or `application/vnd.mapbox-vector-tile`. Unset keeps the formats GeoServer configured when the layer " +
+					"was published (its caching defaults), or `image/png` and `image/jpeg` if the layer had no tile cache.",
+				ElementType:   types.StringType,
+				Optional:      true,
+				Computed:      true,
+				PlanModifiers: []planmodifier.Set{setplanmodifier.UseStateForUnknown()},
+				Validators:    []validator.Set{setvalidator.SizeAtLeast(1)},
 			},
 			"grid_subsets": schema.SetNestedAttribute{
 				Description: "Gridsets the layer is cached in, optionally limited to an extent and a range of zoom levels. " +
-					"Defaults to `EPSG:4326` and `EPSG:900913`, unrestricted.",
-				Optional:   true,
-				Computed:   true,
-				Default:    setdefault.StaticValue(defaultGridSubsets()),
-				Validators: []validator.Set{setvalidator.SizeAtLeast(1)},
+					"Unset keeps the gridsets GeoServer configured when the layer was published, or `EPSG:4326` and " +
+					"`EPSG:900913` if the layer had no tile cache.",
+				Optional:      true,
+				Computed:      true,
+				PlanModifiers: []planmodifier.Set{setplanmodifier.UseStateForUnknown()},
+				Validators:    []validator.Set{setvalidator.SizeAtLeast(1)},
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"grid_set": schema.StringAttribute{
@@ -146,7 +136,9 @@ func (r *gwcLayerResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 							Validators:  []validator.String{stringvalidator.LengthAtLeast(1)},
 						},
 						"extent": schema.ListAttribute{
-							Description: "Area to cache, `[minx, miny, maxx, maxy]` in the gridset CRS. Defaults to the layer bounds.",
+							Description: "Area to cache, `[minx, miny, maxx, maxy]` in the gridset CRS. Unset uses the layer " +
+								"bounds at the time the cache is saved; GeoServer stores them, but they are not reported as a change. " +
+								"After an import the stored extent shows up, and removing it from the plan is harmless.",
 							ElementType: types.Float64Type,
 							Optional:    true,
 							Validators:  []validator.List{listvalidator.SizeBetween(4, 4)},
@@ -244,12 +236,24 @@ func (m *gwcLayerModel) apply(ctx context.Context, l *geoserver.GWCLayer) diag.D
 		l.InMemoryCached = &inMem
 	}
 	l.BlobStoreID = m.BlobStoreID.ValueString()
-	l.MimeFormats = setToSorted(ctx, m.MimeFormats)
+	if known(m.MimeFormats) {
+		l.MimeFormats = setToSorted(ctx, m.MimeFormats)
+	} else if len(l.MimeFormats) == 0 {
+		l.MimeFormats = append([]string(nil), gwcDefaultFormats...)
+	}
 	l.MetaWidthHeight = []int{int(m.MetatileWidth.ValueInt64()), int(m.MetatileHeight.ValueInt64())}
 	l.Gutter = int(m.Gutter.ValueInt64())
 	l.ExpireCache = int(m.ExpireCache.ValueInt64())
 	l.ExpireClients = int(m.ExpireClients.ValueInt64())
 
+	if !known(m.GridSubsets) {
+		if len(l.GridSubsets) == 0 {
+			for _, name := range gwcDefaultGridSets {
+				l.GridSubsets = append(l.GridSubsets, geoserver.GWCGridSubset{GridSetName: name})
+			}
+		}
+		return diags
+	}
 	var subsets []gridSubsetModel
 	diags.Append(m.GridSubsets.ElementsAs(ctx, &subsets, false)...)
 	l.GridSubsets = l.GridSubsets[:0]
@@ -272,8 +276,21 @@ func (m *gwcLayerModel) apply(ctx context.Context, l *geoserver.GWCLayer) diag.D
 	return diags
 }
 
-// fill vuelca en el modelo lo que devuelve GeoServer.
-func (m *gwcLayerModel) fill(l *geoserver.GWCLayer) {
+// fill vuelca en el modelo lo que devuelve GeoServer. Un gridset sin extent en
+// el modelo anterior (plan o estado) se queda sin él: GeoServer guarda ahí los
+// límites de la capa, que no son un cambio del usuario. Sin modelo anterior
+// (import, o gridsets sin configurar) se refleja el extent guardado.
+func (m *gwcLayerModel) fill(ctx context.Context, l *geoserver.GWCLayer) {
+	noExtent := map[string]bool{}
+	if known(m.GridSubsets) {
+		var prior []gridSubsetModel
+		_ = m.GridSubsets.ElementsAs(ctx, &prior, false)
+		for _, p := range prior {
+			if p.Extent.IsNull() {
+				noExtent[p.GridSet.ValueString()] = true
+			}
+		}
+	}
 	m.ID = types.StringValue(l.Name)
 	m.Layer = types.StringValue(l.Name)
 	m.Enabled = types.BoolValue(l.Enabled)
@@ -290,6 +307,9 @@ func (m *gwcLayerModel) fill(l *geoserver.GWCLayer) {
 	m.ExpireClients = types.Int64Value(int64(l.ExpireClients))
 	elems := make([]attr.Value, 0, len(l.GridSubsets))
 	for _, gs := range l.GridSubsets {
+		if noExtent[gs.GridSetName] {
+			gs.Extent = nil
+		}
 		elems = append(elems, gridSubsetObject(gs))
 	}
 	m.GridSubsets = types.SetValueMust(gridSubsetObjectType, elems)
@@ -313,6 +333,9 @@ func gridSubsetObject(gs geoserver.GWCGridSubset) types.Object {
 		"max_cached_level": int64Val(gs.MaxCachedLevel),
 	})
 }
+
+// known indica si un valor del plan es conocido y no nulo.
+func known(v attr.Value) bool { return !v.IsNull() && !v.IsUnknown() }
 
 func intPtr(v types.Int64) *int {
 	if v.IsNull() || v.IsUnknown() {
@@ -352,7 +375,7 @@ func (r *gwcLayerResource) write(ctx context.Context, m *gwcLayerModel) (diags d
 		diags.AddError("Error reading tile layer", err.Error())
 		return diags
 	}
-	m.fill(got)
+	m.fill(ctx, got)
 	return diags
 }
 
@@ -383,7 +406,7 @@ func (r *gwcLayerResource) Read(ctx context.Context, req resource.ReadRequest, r
 		resp.Diagnostics.AddError("Error reading tile layer", err.Error())
 		return
 	}
-	state.fill(l)
+	state.fill(ctx, l)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 

@@ -43,7 +43,7 @@ func TestGWCLayerModel_RoundTrip(t *testing.T) {
 		MetaWidthHeight: []int{2, 3}, ExpireCache: 60, ExpireClients: -1, Gutter: 10, BlobStoreID: "s3",
 	}
 	var m gwcLayerModel
-	m.fill(src)
+	m.fill(ctx, src)
 	if m.InMemoryCached.ValueBool() || m.MetatileHeight.ValueInt64() != 3 || m.BlobStoreID.ValueString() != "s3" {
 		t.Fatalf("modelo inesperado: %+v", m)
 	}
@@ -60,7 +60,7 @@ func TestGWCLayerModel_RoundTrip(t *testing.T) {
 	existing.ID = ""
 	// apply ordena formatos y gridsets; el resto debe coincidir.
 	var back gwcLayerModel
-	back.fill(existing)
+	back.fill(ctx, existing)
 	if !back.GridSubsets.Equal(m.GridSubsets) || !back.MimeFormats.Equal(m.MimeFormats) ||
 		!back.ExpireClients.Equal(m.ExpireClients) || !back.Gutter.Equal(m.Gutter) || !back.MetatileWidth.Equal(m.MetatileWidth) {
 		t.Fatalf("ida y vuelta:\n%+v\n%+v", back, m)
@@ -68,6 +68,24 @@ func TestGWCLayerModel_RoundTrip(t *testing.T) {
 	gs := existing.GridSubsets[1]
 	if gs.GridSetName != "utm" || *gs.ZoomStart != 2 || gs.ZoomStop != nil || gs.Extent.Coords[3] != 4.5 {
 		t.Fatalf("gridSubset: %+v", gs)
+	}
+
+	// Un gridset sin extent en el modelo se queda sin él aunque GeoServer guarde
+	// los límites de la capa; uno con extent refleja el del servidor.
+	filled := *existing
+	filled.GridSubsets = []geoserver.GWCGridSubset{
+		{GridSetName: "EPSG:4326", Extent: &geoserver.GWCExtent{Coords: []float64{-6, 37, 2, 41}}},
+		{GridSetName: "utm", Extent: &geoserver.GWCExtent{Coords: []float64{9, 9, 9, 9}}},
+	}
+	m.fill(ctx, &filled)
+	var subs []gridSubsetModel
+	if diags := m.GridSubsets.ElementsAs(ctx, &subs, false); diags.HasError() {
+		t.Fatal(diags)
+	}
+	for _, s := range subs {
+		if got := len(s.Extent.Elements()); (s.GridSet.ValueString() == "EPSG:4326") != (got == 0) {
+			t.Errorf("extent de %s = %v", s.GridSet, s.Extent)
+		}
 	}
 
 	// in_memory_cached explícito sí se envía.
@@ -93,6 +111,15 @@ func TestGWCGridSetModel_ScaleNamesCount(t *testing.T) {
 }
 
 func testAccGWCConfig(ws, table, gridset, layerBody string) string {
+	return testAccGWCGridSetConfig(ws, table, gridset) + fmt.Sprintf(`
+resource "geoserver_gwc_layer" "test" {
+  layer = "${geoserver_workspace.test.name}:${geoserver_featuretype.test.name}"
+  %s
+}
+`, layerBody)
+}
+
+func testAccGWCGridSetConfig(ws, table, gridset string) string {
 	return testAccFeatureTypeConfig(ws, fmt.Sprintf(`native_name = %q`, table)) + fmt.Sprintf(`
 resource "geoserver_gwc_gridset" "test" {
   name               = %q
@@ -101,12 +128,7 @@ resource "geoserver_gwc_gridset" "test" {
   extent             = [-20037508.34, -20037508.34, 20037508.34, 20037508.34]
   scale_denominators = [559082264.0287178, 279541132.0143589, 139770566.00717944]
 }
-
-resource "geoserver_gwc_layer" "test" {
-  layer = "${geoserver_workspace.test.name}:${geoserver_featuretype.test.name}"
-  %s
-}
-`, gridset, layerBody)
+`, gridset)
 }
 
 func TestAccGWC_basic(t *testing.T) {
@@ -127,7 +149,8 @@ func TestAccGWC_basic(t *testing.T) {
   expire_clients  = 600
   grid_subsets = [
     { grid_set = "EPSG:4326", zoom_start = 0, zoom_stop = 10, extent = [-10, 35, 5, 44] },
-    { grid_set = geoserver_gwc_gridset.test.name },
+    # Con extent en todos, el import reproduce exactamente el estado.
+    { grid_set = geoserver_gwc_gridset.test.name, extent = [-500000, 4900000, 300000, 5100000] },
   ]`
 
 	tfresource.Test(t, tfresource.TestCase{
@@ -143,14 +166,13 @@ func TestAccGWC_basic(t *testing.T) {
 		},
 		Steps: []tfresource.TestStep{
 			{
-				// Solo la capa: valores por defecto de GeoServer.
+				// Solo la capa: se quedan los formatos y gridsets que GeoServer puso
+				// al publicarla (varían entre versiones).
 				Config: testAccGWCConfig(ws, table, gridset, ""),
 				Check: tfresource.ComposeAggregateTestCheckFunc(
 					tfresource.TestCheckResourceAttr(addr, "id", layer),
 					tfresource.TestCheckResourceAttr(addr, "enabled", "true"),
-					tfresource.TestCheckResourceAttr(addr, "mime_formats.#", "2"),
 					tfresource.TestCheckTypeSetElemAttr(addr, "mime_formats.*", "image/png"),
-					tfresource.TestCheckResourceAttr(addr, "grid_subsets.#", "2"),
 					tfresource.TestCheckTypeSetElemNestedAttrs(addr, "grid_subsets.*", map[string]string{"grid_set": "EPSG:900913"}),
 					tfresource.TestCheckResourceAttr(addr, "metatile_width", "4"),
 					tfresource.TestCheckResourceAttrSet(addr, "in_memory_cached"),

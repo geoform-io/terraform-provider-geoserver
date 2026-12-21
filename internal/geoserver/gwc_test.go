@@ -62,7 +62,8 @@ func TestClient_GWCLayer(t *testing.T) {
 				t.Errorf("Accept = %q", r.Header.Get("Accept"))
 			}
 			if strings.Contains(r.URL.Path, "missing") {
-				http.Error(w, "Unknown layer: acme:missing", http.StatusNotFound)
+				// GWC responde 500 a una capa sin caché.
+				http.Error(w, "Unknown layer: acme:missing", http.StatusInternalServerError)
 				return
 			}
 			io.WriteString(w, gwcLayerXML)

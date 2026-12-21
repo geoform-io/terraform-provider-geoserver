@@ -48,12 +48,12 @@ resource "geoserver_gwc_layer" "roads" {
 - `enabled` (Boolean) Whether tiles of this layer are cached and served. Defaults to `true`.
 - `expire_cache` (Number) Seconds a cached tile stays valid on the server before it is rendered again. `0` keeps tiles forever (the default), `-1` disables server caching and `-2` never expires.
 - `expire_clients` (Number) Seconds clients may cache a tile (`Cache-Control: max-age`). `0` uses the expiration sent by the WMS backend (3600 s when unknown, the default) and `-1` sends no-cache headers.
-- `grid_subsets` (Attributes Set) Gridsets the layer is cached in, optionally limited to an extent and a range of zoom levels. Defaults to `EPSG:4326` and `EPSG:900913`, unrestricted. (see [below for nested schema](#nestedatt--grid_subsets))
+- `grid_subsets` (Attributes Set) Gridsets the layer is cached in, optionally limited to an extent and a range of zoom levels. Unset keeps the gridsets GeoServer configured when the layer was published, or `EPSG:4326` and `EPSG:900913` if the layer had no tile cache. (see [below for nested schema](#nestedatt--grid_subsets))
 - `gutter` (Number) Extra pixels rendered around each metatile to avoid labels and symbols cut at tile edges. Defaults to `0`.
 - `in_memory_cached` (Boolean) Whether tiles also go through the in-memory tile cache, when that cache is enabled in the caching defaults. Unset keeps the value GeoServer chose.
 - `metatile_height` (Number) Metatiling factor in tiles down. Defaults to `4`.
 - `metatile_width` (Number) Metatiling factor in tiles across (tiles rendered together in one request). Defaults to `4`.
-- `mime_formats` (Set of String) Cached image formats, e.g. `image/png`, `image/png8`, `image/jpeg`, `image/vnd.jpeg-png` or `application/vnd.mapbox-vector-tile` (needs the vector tiles extension). Defaults to `image/png` and `image/jpeg`.
+- `mime_formats` (Set of String) Cached formats, e.g. `image/png`, `image/png8`, `image/jpeg`, `image/vnd.jpeg-png` or `application/vnd.mapbox-vector-tile`. Unset keeps the formats GeoServer configured when the layer was published (its caching defaults), or `image/png` and `image/jpeg` if the layer had no tile cache.
 
 ### Read-Only
 
@@ -68,7 +68,7 @@ Required:
 
 Optional:
 
-- `extent` (List of Number) Area to cache, `[minx, miny, maxx, maxy]` in the gridset CRS. Defaults to the layer bounds.
+- `extent` (List of Number) Area to cache, `[minx, miny, maxx, maxy]` in the gridset CRS. Unset uses the layer bounds at the time the cache is saved; GeoServer stores them, but they are not reported as a change. After an import the stored extent shows up, and removing it from the plan is harmless.
 - `max_cached_level` (Number) Last zoom level stored in the cache.
 - `min_cached_level` (Number) First zoom level stored in the cache; levels outside the cached range are rendered on every request.
 - `zoom_start` (Number) First zoom level published. Defaults to the first level of the gridset.

@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/float64default"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/float64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -129,8 +129,10 @@ func (r *gwcGridSetResource) Schema(_ context.Context, _ resource.SchemaRequest,
 				Description: "Pixel size in meters used to convert between scales and resolutions. Defaults to `0.00028` (OGC standard).",
 				Optional:    true,
 				Computed:    true,
-				Default:     float64default.StaticFloat64(gwcDefaultPixelSize),
-				Validators:  []validator.Float64{float64validator.AtLeast(0)},
+				// Sin float64default: su float64 no es igual al decimal guardado en
+				// el estado y provocaría un plan con cambios perpetuo.
+				PlanModifiers: []planmodifier.Float64{float64planmodifier.UseStateForUnknown()},
+				Validators:    []validator.Float64{float64validator.AtLeast(0)},
 			},
 			"scale_names": schema.ListAttribute{
 				Description: "Name of each zoom level (the WMTS tile matrix identifiers). Must have one entry per level. " +
@@ -199,10 +201,13 @@ func (m *gwcGridSetModel) gridSet(ctx context.Context) (geoserver.GridSet, diag.
 		AlignTopLeft:      m.AlignTopLeft.ValueBool(),
 		Resolutions:       floatList(ctx, m.Resolutions, &diags),
 		ScaleDenominators: floatList(ctx, m.ScaleDenominators, &diags),
-		PixelSize:         m.PixelSize.ValueFloat64(),
+		PixelSize:         gwcDefaultPixelSize,
 		TileWidth:         int(m.TileWidth.ValueInt64()),
 		TileHeight:        int(m.TileHeight.ValueInt64()),
 		YCoordinateFirst:  m.YCoordinateFirst.ValueBool(),
+	}
+	if known(m.PixelSize) {
+		g.PixelSize = m.PixelSize.ValueFloat64()
 	}
 	if !m.MetersPerUnit.IsNull() && !m.MetersPerUnit.IsUnknown() {
 		v := m.MetersPerUnit.ValueFloat64()

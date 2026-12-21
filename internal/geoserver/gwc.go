@@ -3,6 +3,7 @@ package geoserver
 import (
 	"context"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -19,6 +20,26 @@ const gwcXML = "application/xml"
 // gwcURL es la raíz de la API REST de GeoWebCache.
 func (c *Client) gwcURL() string {
 	return strings.TrimSuffix(c.restURL, "/rest") + "/gwc/rest"
+}
+
+// gwcNotFound convierte en 404 los "no existe" que GWC responde con un 500
+// ("Unknown layer: ...", "A GridSet with name ... does not exist"), para que
+// IsNotFound funcione igual que en la API de GeoServer.
+func gwcNotFound(err error) error {
+	var apiErr *APIError
+	if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusInternalServerError &&
+		(strings.Contains(apiErr.Body, "Unknown layer") || strings.Contains(apiErr.Body, "does not exist")) {
+		cp := *apiErr
+		cp.StatusCode = http.StatusNotFound
+		return &cp
+	}
+	return err
+}
+
+// gwcDo es doRawAt contra la API de GWC, con los 404 normalizados.
+func (c *Client) gwcDo(ctx context.Context, method, path, contentType, accept string, body []byte, wantStatuses ...int) ([]byte, error) {
+	out, err := c.doRawAt(ctx, c.gwcURL(), method, path, contentType, accept, body, wantStatuses...)
+	return out, gwcNotFound(err)
 }
 
 // rawElement guarda un elemento XML tal cual para devolverlo sin cambios.
@@ -79,7 +100,7 @@ func gwcLayerPath(name string) string {
 // GetGWCLayer devuelve la configuración de caché de la capa name
 // ("workspace:capa"). El error satisface IsNotFound si la capa no tiene caché.
 func (c *Client) GetGWCLayer(ctx context.Context, name string) (*GWCLayer, error) {
-	out, err := c.doRawAt(ctx, c.gwcURL(), http.MethodGet, gwcLayerPath(name), "", gwcXML, nil, http.StatusOK)
+	out, err := c.gwcDo(ctx, http.MethodGet, gwcLayerPath(name), "", gwcXML, nil, http.StatusOK)
 	if err != nil {
 		return nil, err
 	}
@@ -96,14 +117,14 @@ func (c *Client) PutGWCLayer(ctx context.Context, l GWCLayer) error {
 	if err != nil {
 		return fmt.Errorf("geoserver: encoding GWC layer %s: %w", l.Name, err)
 	}
-	_, err = c.doRawAt(ctx, c.gwcURL(), http.MethodPut, gwcLayerPath(l.Name), gwcXML, "", body, http.StatusOK, http.StatusCreated)
+	_, err = c.gwcDo(ctx, http.MethodPut, gwcLayerPath(l.Name), gwcXML, "", body, http.StatusOK, http.StatusCreated)
 	return err
 }
 
 // DeleteGWCLayer quita la caché de la capa name y borra sus teselas. La capa
 // de GeoServer no se toca.
 func (c *Client) DeleteGWCLayer(ctx context.Context, name string) error {
-	_, err := c.doRawAt(ctx, c.gwcURL(), http.MethodDelete, gwcLayerPath(name), "", "", nil, http.StatusOK)
+	_, err := c.gwcDo(ctx, http.MethodDelete, gwcLayerPath(name), "", "", nil, http.StatusOK)
 	return err
 }
 
@@ -173,7 +194,7 @@ func gridSetPath(name string) string {
 
 // GetGridSet devuelve el gridset name; el error satisface IsNotFound si no existe.
 func (c *Client) GetGridSet(ctx context.Context, name string) (*GridSet, error) {
-	out, err := c.doRawAt(ctx, c.gwcURL(), http.MethodGet, gridSetPath(name), "", gwcXML, nil, http.StatusOK)
+	out, err := c.gwcDo(ctx, http.MethodGet, gridSetPath(name), "", gwcXML, nil, http.StatusOK)
 	if err != nil {
 		return nil, err
 	}
@@ -190,12 +211,12 @@ func (c *Client) PutGridSet(ctx context.Context, g GridSet) error {
 	if err != nil {
 		return fmt.Errorf("geoserver: encoding gridset %s: %w", g.Name, err)
 	}
-	_, err = c.doRawAt(ctx, c.gwcURL(), http.MethodPut, gridSetPath(g.Name), gwcXML, "", body, http.StatusOK, http.StatusCreated)
+	_, err = c.gwcDo(ctx, http.MethodPut, gridSetPath(g.Name), gwcXML, "", body, http.StatusOK, http.StatusCreated)
 	return err
 }
 
 // DeleteGridSet borra el gridset name.
 func (c *Client) DeleteGridSet(ctx context.Context, name string) error {
-	_, err := c.doRawAt(ctx, c.gwcURL(), http.MethodDelete, gridSetPath(name), "", "", nil, http.StatusOK)
+	_, err := c.gwcDo(ctx, http.MethodDelete, gridSetPath(name), "", "", nil, http.StatusOK)
 	return err
 }
