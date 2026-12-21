@@ -6,7 +6,7 @@ Terraform.
 
 > Status: early development. Available: `geoserver_workspace`, `geoserver_postgis_datastore`,
 > `geoserver_featuretype`, `geoserver_geopackage_datastore`, `geoserver_shapefile_datastore`,
-> `geoserver_geotiff_coveragestore`, `geoserver_coverage`, `geoserver_wms_store`, `geoserver_wms_layer`.
+> `geoserver_geotiff_coveragestore`, `geoserver_coverage`, `geoserver_wms_store`, `geoserver_wms_layer`, `geoserver_style_asset`, `geoserver_sql_view`.
 
 ## `geoform` CLI
 
@@ -220,6 +220,25 @@ otherwise left alone. Unsetting `title`, `srs` or `projection_policy` keeps the
 current value rather than resetting it. Destroying a feature type also deletes
 its layer and removes it from any layer groups, since GeoServer cannot delete
 one without the other.
+
+**`geoserver_sql_view`**
+
+A SQL query of a JDBC data store (PostGIS...) published as a layer (GeoServer's "virtual table").
+
+| Attribute      | Type         | Notes                                                                                   |
+|----------------|--------------|-----------------------------------------------------------------------------------------|
+| `workspace`, `datastore`, `name` | string | Required; changing any replaces the view. `name` is also the layer name.  |
+| `sql`          | string       | Required. `SELECT` without trailing `;`. Use `%param%` for request parameters.          |
+| `key_column`   | string       | Optional. Unique column used as feature id.                                             |
+| `escape_sql`   | bool         | Optional, default `false`.                                                              |
+| `geometry`     | object       | Optional: `name`, `type` (`Point`, `MultiPolygon`, `Geometry`...), `srid`.              |
+| `parameters`   | list(object) | Optional: `name`, `default_value`, `regexp_validator` (always set it: it prevents SQL injection). |
+| `title`, `abstract`, `srs`, `enabled` | | As in `geoserver_featuretype`.                                           |
+
+Import with `terraform import geoserver_sql_view.v acme/pg/big_cities`; a feature type that is not a SQL
+view is rejected (use `geoserver_featuretype`). Other metadata of the layer is preserved on update, and
+bounding boxes are recomputed only when `sql`, `geometry` or `srs` change. Clients pass parameter values
+with `viewparams=min:2000000`. Not yet in the CLI YAML or `geoform import`.
 
 **`geoserver_style`**
 

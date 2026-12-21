@@ -26,6 +26,9 @@ type FeatureType struct {
 	Enabled          bool         `json:"enabled"`
 	NativeBBox       *BoundingBox `json:"nativeBoundingBox,omitempty"`
 	LatLonBBox       *BoundingBox `json:"latLonBoundingBox,omitempty"`
+	// Metadata contiene, entre otras, la vista SQL (JDBC_VIRTUAL_TABLE).
+	// Nil no se envía, así que una actualización normal no lo toca.
+	Metadata *Metadata `json:"metadata,omitempty"`
 }
 
 // BoundingBox is an extent in the CRS it is attached to. CRS is kept raw

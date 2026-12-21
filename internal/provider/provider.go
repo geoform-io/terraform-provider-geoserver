@@ -126,6 +126,7 @@ func (p *geoserverProvider) Resources(_ context.Context) []func() resource.Resou
 		NewWMSStoreResource,
 		NewWMSLayerResource,
 		NewStyleAssetResource,
+		NewSQLViewResource,
 	}
 }
 
