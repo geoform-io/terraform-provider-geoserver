@@ -14,11 +14,16 @@ Para linux, darwin y windows (amd64 y arm64):
 
 | Artefacto | Contenido |
 |-----------|-----------|
-| `geoform_<versión>_<os>_<arch>.tar.gz` (`.zip` en windows) | CLI `geoform` |
+| `geoform-cli_<versión>_<os>-<arch>.tar.gz` (`.zip` en windows) | CLI `geoform` |
+| `geoform-cli_<versión>_checksums.txt` | checksums del CLI |
 | `terraform-provider-geoserver_<versión>_<os>_<arch>.zip` | provider de Terraform |
-| `terraform-provider-geoserver_<versión>_SHA256SUMS` | checksums de todos los artefactos |
+| `terraform-provider-geoserver_<versión>_manifest.json` | manifiesto del registry (protocolo 6) |
+| `terraform-provider-geoserver_<versión>_SHA256SUMS` | checksums de los zips del provider y del manifiesto |
 | `terraform-provider-geoserver_<versión>_SHA256SUMS.sig` | firma GPG (solo si hay clave configurada) |
-| `terraform-registry-manifest.json` | manifiesto del registry (protocolo 6) |
+
+El Registry de Terraform elige el binario de cada plataforma por el sufijo `_<os>_<arch>`
+de los ficheros de la release, así que solo los zips del provider pueden llevarlo: el CLI usa
+`<os>-<arch>` y queda fuera de `SHA256SUMS`.
 
 ## Firma GPG
 

@@ -38,3 +38,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GPG_FINGERPRINT: ${{ steps.gpg.outputs.fingerprint }}
+      - name: Checksums del CLI geoform
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          cd dist
+          sha256sum geoform-cli_"${v}"_* > "geoform-cli_${v}_checksums.txt"
+          cat "geoform-cli_${v}_checksums.txt"
+          gh release upload "$GITHUB_REF_NAME" "geoform-cli_${v}_checksums.txt" --clobber

@@ -30,7 +30,10 @@ archives:
   - id: cli
     ids: [geoform]
     formats: [tar.gz]
-    name_template: "geoform_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    # Sin el sufijo _<os>_<arch>: el Registry de Terraform toma como binario del
+    # provider cualquier fichero de la release con ese patrón (v0.1.0 y v0.1.1
+    # servían el CLI en lugar del provider).
+    name_template: "geoform-cli_{{ .Version }}_{{ .Os }}-{{ .Arch }}"
     format_overrides:
       - goos: windows
         formats: [zip]
@@ -42,9 +45,12 @@ archives:
     name_template: "terraform-provider-geoserver_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
     files: [LICENSE]
 
+# SHA256SUMS (y su firma) es lo que lee el Registry: solo los zips del provider y
+# el manifiesto. Los checksums del CLI se publican aparte (workflow Release).
 checksum:
   name_template: "terraform-provider-geoserver_{{ .Version }}_SHA256SUMS"
   algorithm: sha256
+  ids: [provider]
   # El registry exige que el manifiesto también figure en SHA256SUMS.
   extra_files:
     - glob: terraform-registry-manifest.json
