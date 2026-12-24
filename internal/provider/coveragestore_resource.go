@@ -20,12 +20,41 @@ import (
 )
 
 var (
-	_ resource.Resource                = (*geoTIFFCoverageStoreResource)(nil)
-	_ resource.ResourceWithConfigure   = (*geoTIFFCoverageStoreResource)(nil)
-	_ resource.ResourceWithImportState = (*geoTIFFCoverageStoreResource)(nil)
+	_ resource.Resource                = (*coverageStoreResource)(nil)
+	_ resource.ResourceWithConfigure   = (*coverageStoreResource)(nil)
+	_ resource.ResourceWithImportState = (*coverageStoreResource)(nil)
 )
 
-type geoTIFFCoverageStoreResource struct {
+// coverageStoreKind describe un tipo de coverage store definido por una URL.
+// Los recursos geotiff e imagemosaic comparten implementación.
+type coverageStoreKind struct {
+	suffix      string // sufijo del recurso: geoserver_<suffix>
+	apiType     string // tipo en GeoServer; también el nombre legible en mensajes
+	description string
+	urlDesc     string
+}
+
+var (
+	geoTIFFKind = coverageStoreKind{
+		suffix:      "geotiff_coveragestore",
+		apiType:     geoserver.CoverageStoreTypeGeoTIFF,
+		description: "A GeoServer coverage store (raster source) backed by a GeoTIFF file.",
+		urlDesc: "GeoServer URL of the `.tif` file, as seen by the GeoServer server (not by Terraform), " +
+			"e.g. `file:/data/dem.tif` or `file:data/dem.tif` (relative to the data directory).",
+	}
+	imageMosaicKind = coverageStoreKind{
+		suffix:  "imagemosaic_coveragestore",
+		apiType: geoserver.CoverageStoreTypeImageMosaic,
+		description: "A GeoServer coverage store that serves a directory of georeferenced rasters (granules) as a " +
+			"single coverage. The first time it is read, GeoServer writes the mosaic index into that directory, so it " +
+			"must be writable unless the index already exists. Destroying the store never deletes the granules or the index.",
+		urlDesc: "GeoServer URL of the directory holding the granules, as seen by the GeoServer server (not by " +
+			"Terraform), e.g. `file:/data/ortho` or `file:data/ortho` (relative to the data directory).",
+	}
+)
+
+type coverageStoreResource struct {
+	kind   coverageStoreKind
 	client *geoserver.Client
 }
 
@@ -40,17 +69,22 @@ type coverageStoreModel struct {
 
 // NewGeoTIFFCoverageStoreResource returns the geoserver_geotiff_coveragestore resource.
 func NewGeoTIFFCoverageStoreResource() resource.Resource {
-	return &geoTIFFCoverageStoreResource{}
+	return &coverageStoreResource{kind: geoTIFFKind}
 }
 
-func (r *geoTIFFCoverageStoreResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
-	resp.TypeName = req.ProviderTypeName + "_geotiff_coveragestore"
+// NewImageMosaicCoverageStoreResource returns the geoserver_imagemosaic_coveragestore resource.
+func NewImageMosaicCoverageStoreResource() resource.Resource {
+	return &coverageStoreResource{kind: imageMosaicKind}
 }
 
-func (r *geoTIFFCoverageStoreResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
+func (r *coverageStoreResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
+	resp.TypeName = req.ProviderTypeName + "_" + r.kind.suffix
+}
+
+func (r *coverageStoreResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	requiresReplace := []planmodifier.String{stringplanmodifier.RequiresReplace()}
 	resp.Schema = schema.Schema{
-		Description: "A GeoServer coverage store (raster source) backed by a GeoTIFF file.",
+		Description: r.kind.description,
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Description:   "Identifier in the form `<workspace>/<name>`.",
@@ -80,16 +114,15 @@ func (r *geoTIFFCoverageStoreResource) Schema(_ context.Context, _ resource.Sche
 				Default:     booldefault.StaticBool(true),
 			},
 			"url": schema.StringAttribute{
-				Description: "GeoServer URL of the `.tif` file, as seen by the GeoServer server (not by Terraform), " +
-					"e.g. `file:/data/dem.tif` or `file:data/dem.tif` (relative to the data directory).",
-				Required:   true,
-				Validators: []validator.String{stringvalidator.LengthAtLeast(1)},
+				Description: r.kind.urlDesc,
+				Required:    true,
+				Validators:  []validator.String{stringvalidator.LengthAtLeast(1)},
 			},
 		},
 	}
 }
 
-func (r *geoTIFFCoverageStoreResource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
+func (r *coverageStoreResource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
 	if req.ProviderData == nil {
 		return
 	}
@@ -102,14 +135,14 @@ func (r *geoTIFFCoverageStoreResource) Configure(_ context.Context, req resource
 	r.client = client
 }
 
-func (r *geoTIFFCoverageStoreResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
+func (r *coverageStoreResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
 	var plan coverageStoreModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	if err := r.client.CreateCoverageStore(ctx, plan.Workspace.ValueString(), plan.toAPI()); err != nil {
-		resp.Diagnostics.AddError("Error creating GeoTIFF coverage store", err.Error())
+	if err := r.client.CreateCoverageStore(ctx, plan.Workspace.ValueString(), r.toAPI(&plan)); err != nil {
+		resp.Diagnostics.AddError("Error creating "+r.kind.apiType+" coverage store", err.Error())
 		return
 	}
 	r.refresh(ctx, &plan, &resp.Diagnostics)
@@ -119,7 +152,7 @@ func (r *geoTIFFCoverageStoreResource) Create(ctx context.Context, req resource.
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
-func (r *geoTIFFCoverageStoreResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
+func (r *coverageStoreResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
 	var state coverageStoreModel
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
 	if resp.Diagnostics.HasError() {
@@ -131,24 +164,24 @@ func (r *geoTIFFCoverageStoreResource) Read(ctx context.Context, req resource.Re
 		return
 	}
 	if err != nil {
-		resp.Diagnostics.AddError("Error reading GeoTIFF coverage store", err.Error())
+		resp.Diagnostics.AddError("Error reading "+r.kind.apiType+" coverage store", err.Error())
 		return
 	}
-	resp.Diagnostics.Append(state.fromAPI(cs)...)
+	resp.Diagnostics.Append(r.fromAPI(&state, cs)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
-func (r *geoTIFFCoverageStoreResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
+func (r *coverageStoreResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan coverageStoreModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	if err := r.client.UpdateCoverageStore(ctx, plan.Workspace.ValueString(), plan.Name.ValueString(), plan.toAPI()); err != nil {
-		resp.Diagnostics.AddError("Error updating GeoTIFF coverage store", err.Error())
+	if err := r.client.UpdateCoverageStore(ctx, plan.Workspace.ValueString(), plan.Name.ValueString(), r.toAPI(&plan)); err != nil {
+		resp.Diagnostics.AddError("Error updating "+r.kind.apiType+" coverage store", err.Error())
 		return
 	}
 	r.refresh(ctx, &plan, &resp.Diagnostics)
@@ -158,21 +191,21 @@ func (r *geoTIFFCoverageStoreResource) Update(ctx context.Context, req resource.
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
-func (r *geoTIFFCoverageStoreResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
+func (r *coverageStoreResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 	var state coverageStoreModel
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 	// Sin recurse: las coverages publicadas desde el store deben borrarse antes.
-	// El fichero nunca se purga.
+	// Los ficheros nunca se purgan.
 	err := r.client.DeleteCoverageStore(ctx, state.Workspace.ValueString(), state.Name.ValueString(), false)
 	if err != nil && !geoserver.IsNotFound(err) {
-		resp.Diagnostics.AddError("Error deleting GeoTIFF coverage store", err.Error())
+		resp.Diagnostics.AddError("Error deleting "+r.kind.apiType+" coverage store", err.Error())
 	}
 }
 
-func (r *geoTIFFCoverageStoreResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+func (r *coverageStoreResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	workspace, name, ok := strings.Cut(req.ID, "/")
 	if !ok || workspace == "" || name == "" || strings.Contains(name, "/") {
 		resp.Diagnostics.AddError("Invalid import ID", fmt.Sprintf("Expected \"<workspace>/<name>\", got %q.", req.ID))
@@ -182,29 +215,29 @@ func (r *geoTIFFCoverageStoreResource) ImportState(ctx context.Context, req reso
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("name"), name)...)
 }
 
-func (r *geoTIFFCoverageStoreResource) refresh(ctx context.Context, m *coverageStoreModel, diags *diag.Diagnostics) {
+func (r *coverageStoreResource) refresh(ctx context.Context, m *coverageStoreModel, diags *diag.Diagnostics) {
 	cs, err := r.client.GetCoverageStore(ctx, m.Workspace.ValueString(), m.Name.ValueString())
 	if err != nil {
-		diags.AddError("Error reading GeoTIFF coverage store after write", err.Error())
+		diags.AddError("Error reading "+r.kind.apiType+" coverage store after write", err.Error())
 		return
 	}
-	diags.Append(m.fromAPI(cs)...)
+	diags.Append(r.fromAPI(m, cs)...)
 }
 
-func (m *coverageStoreModel) toAPI() geoserver.CoverageStore {
+func (r *coverageStoreResource) toAPI(m *coverageStoreModel) geoserver.CoverageStore {
 	return geoserver.CoverageStore{
 		Name:        m.Name.ValueString(),
 		Description: m.Description.ValueString(),
-		Type:        geoserver.CoverageStoreTypeGeoTIFF,
+		Type:        r.kind.apiType,
 		Enabled:     m.Enabled.ValueBool(),
 		URL:         m.URL.ValueString(),
 	}
 }
 
-func (m *coverageStoreModel) fromAPI(cs *geoserver.CoverageStore) diag.Diagnostics {
+func (r *coverageStoreResource) fromAPI(m *coverageStoreModel, cs *geoserver.CoverageStore) diag.Diagnostics {
 	var diags diag.Diagnostics
-	if cs.Type != geoserver.CoverageStoreTypeGeoTIFF {
-		diags.AddError("Not a GeoTIFF coverage store",
+	if cs.Type != r.kind.apiType {
+		diags.AddError(fmt.Sprintf("Not a %s coverage store", r.kind.apiType),
 			fmt.Sprintf("Coverage store %q has type %q; manage it with a matching resource.", cs.Name, cs.Type))
 		return diags
 	}

@@ -8,6 +8,12 @@ import (
 	"sort"
 )
 
+// Data store types, as GeoServer names them, that are not file-based.
+const (
+	DataStoreTypePostGISJNDI = "PostGIS (JNDI)"
+	DataStoreTypeWFS         = "Web Feature Server (NG)"
+)
+
 // DataStore is a GeoServer vector data store.
 type DataStore struct {
 	Name                 string               `json:"name"`

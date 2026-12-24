@@ -5,6 +5,8 @@ package geoserver
 const (
 	DataStoreTypeGeoPackage = "GeoPackage"
 	DataStoreTypeShapefile  = "Shapefile"
+	// DataStoreTypeShapefileDirectory publica cada .shp de un directorio como tabla.
+	DataStoreTypeShapefileDirectory = "Directory of spatial files (shapefiles)"
 	// DBTypeGeoPackage es el valor de "dbtype" de un GeoPackage.
 	DBTypeGeoPackage = "geopkg"
 )

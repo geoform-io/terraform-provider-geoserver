@@ -221,3 +221,17 @@ func TestCheckCredentials(t *testing.T) {
 		t.Fatalf("inválidas: %v %v", ok, err)
 	}
 }
+
+func TestCreateDataStore_redactsWFSPassword(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusInternalServerError)
+		_, _ = io.Copy(w, r.Body) // GeoServer puede repetir el cuerpo en su error
+	}))
+	defer srv.Close()
+	c := geoserver.NewClient(srv.URL, "admin", "pw")
+	err := c.CreateDataStore(context.Background(), "ws", geoserver.DataStore{Name: "remote",
+		ConnectionParameters: geoserver.ConnectionParameters{"WFSDataStoreFactory:PASSWORD": "s3cret-wfs"}})
+	if err == nil || strings.Contains(err.Error(), "s3cret-wfs") || !strings.Contains(err.Error(), "[REDACTED]") {
+		t.Fatalf("error = %v, want the WFS password redacted", err)
+	}
+}

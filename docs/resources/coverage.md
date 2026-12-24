@@ -36,7 +36,7 @@ resource "geoserver_coverage" "relieve" {
 
 - `abstract` (String) Longer description of the layer.
 - `enabled` (Boolean) Whether the coverage is enabled. Defaults to `true`.
-- `native_name` (String) Name of the coverage inside the file (for a GeoTIFF, the file name without extension). Defaults to `name`. Changing it replaces the coverage.
+- `native_name` (String) Name of the coverage inside the file (for a GeoTIFF, the file name without extension; for an ImageMosaic, the directory name). Defaults to `name`. Changing it replaces the coverage.
 - `srs` (String) Declared coordinate reference system, e.g. `EPSG:4326`. Defaults to the raster's native CRS.
 - `title` (String) Human-readable title. GeoServer defaults it to the coverage name.
 

@@ -32,6 +32,14 @@ services:
       GEOSERVER_ADMIN_PASSWORD: geoserver
       INSTALL_EXTENSIONS: "false"
       SAMPLE_DATA: "false"
+      # Pool JNDI java:comp/env/jdbc/postgres hacia PostGIS (geoserver_postgis_jndi_datastore).
+      POSTGRES_JNDI: "true"
+      POSTGRES_JNDI_NAME: postgres # la imagen de 2.28 no exporta su valor por defecto
+      HOST: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: geoform
+      POSTGRES_USER: geouser
+      POSTGRES_PASS: geopassword
     ports:
       - "127.0.0.1:${GEOSERVER_PORT:-8080}:8080"
     volumes:
