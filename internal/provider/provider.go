@@ -139,5 +139,16 @@ func (p *geoserverProvider) Resources(_ context.Context) []func() resource.Resou
 }
 
 func (p *geoserverProvider) DataSources(_ context.Context) []func() datasource.DataSource {
-	return nil
+	return []func() datasource.DataSource{
+		NewWorkspaceDataSource,
+		NewWorkspacesDataSource,
+		NewDataStoreDataSource,
+		NewCoverageStoreDataSource,
+		NewWMSStoreDataSource,
+		NewLayerDataSource,
+		NewLayersDataSource,
+		NewStyleDataSource,
+		NewStylesDataSource,
+		NewLayerGroupDataSource,
+	}
 }

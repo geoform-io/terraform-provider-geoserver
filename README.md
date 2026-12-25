@@ -8,7 +8,7 @@ Terraform.
 > `geoserver_featuretype`, `geoserver_geopackage_datastore`, `geoserver_shapefile_datastore`,
 > `geoserver_geotiff_coveragestore`, `geoserver_coverage`, `geoserver_wms_store`, `geoserver_wms_layer`, `geoserver_style_asset`, `geoserver_sql_view`,
 > `geoserver_wms_settings`, `geoserver_wfs_settings`, `geoserver_wcs_settings`,
-> `geoserver_gwc_layer`, `geoserver_gwc_gridset`.
+> `geoserver_gwc_layer`, `geoserver_gwc_gridset`, and [data sources](#data-sources) for what already exists.
 
 ## `geoform` CLI
 
@@ -327,6 +327,41 @@ Import with `terraform import geoserver_style_asset.marker acme/icons/marker.png
 
 Import with `terraform import geoserver_layer_group.base acme/base`. Bounds are
 computed by GeoServer; each member keeps its current default style.
+
+### Data sources
+
+Data sources read what already exists on the server, so a configuration can build on it
+without importing it. They never write, and fail if the object does not exist.
+
+```hcl
+# A PostGIS store created by hand, not managed by Terraform.
+data "geoserver_datastore" "legacy" {
+  workspace = "acme"
+  name      = "legacy_pg"
+}
+
+resource "geoserver_featuretype" "roads" {
+  workspace = data.geoserver_datastore.legacy.workspace
+  datastore = data.geoserver_datastore.legacy.name
+  name      = "roads"
+}
+```
+
+| Data source               | Arguments                | Reads                                                                              |
+|---------------------------|--------------------------|------------------------------------------------------------------------------------|
+| `geoserver_workspace`     | `name`                   | `isolated`.                                                                        |
+| `geoserver_workspaces`    |                          | `names` of every workspace.                                                        |
+| `geoserver_datastore`     | `workspace`, `name`      | Vector store of any type: `type`, `description`, `enabled`, `connection_parameters`. |
+| `geoserver_coveragestore` | `workspace`, `name`      | Raster store of any type: `type`, `description`, `enabled`, `url`.                 |
+| `geoserver_wms_store`     | `workspace`, `name`      | `description`, `enabled`, `capabilities_url`.                                      |
+| `geoserver_layer`         | `workspace`, `name`      | Vector, raster or cascaded layer: `type`, `store`, `native_name`, `title`, `abstract`, `srs`, `enabled`, `default_style`, `native_extent`, `latlon_extent`. |
+| `geoserver_layers`        | `workspace`              | `names` of the layers of a workspace.                                              |
+| `geoserver_style`         | `name`, `workspace` (optional) | `reference` (for `default_style`), `format`, `filename`, `sld`.              |
+| `geoserver_styles`        | `workspace` (optional)   | `names` of the global styles, or of those of a workspace.                          |
+| `geoserver_layer_group`   | `name`, `workspace` (optional) | `title`, `mode`, `layers`, `layer_groups`.                                   |
+
+Where `workspace` is optional, omitting it reads the global object. Passwords and other
+credentials are left out of `connection_parameters`, so they never reach the state.
 
 ### Security: users, roles and access rules
 

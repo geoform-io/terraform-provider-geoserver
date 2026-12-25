@@ -41,30 +41,40 @@ echo "== GeoServer en $GEOSERVER_URL"
 args=(-p 1 -count=1 -tags=integration -timeout 20m)
 [ -n "${GEOFORM_IT_RUN:-}" ] && args+=(-run "$GEOFORM_IT_RUN")
 
-# Vigilante de diagnóstico: si GeoServer tarda más de 15 s en responder a la API
-# REST, pide a la JVM un volcado de hilos (SIGQUIT, sale en los logs del
-# contenedor) para ver qué lo bloquea. Se volcará como mucho 3 veces.
+# Vigilante de diagnóstico: si los tests pasan más de 12 s sin escribir nada
+# (el cliente REST corta a los 30 s), pide a la JVM un volcado de hilos (SIGQUIT,
+# sale en los logs del contenedor) para ver qué bloquea la petición. No basta con
+# sondear GeoServer: durante el cuelgue sigue respondiendo a otras rutas. Un
+# volcado de más es inocuo; se hacen como mucho 8.
+test_log=$(mktemp)
 watchdog() {
   local dumps=0
-  while [ "$dumps" -lt 3 ]; do
-    sleep 5
-    if ! curl -fsS -m 15 -u "$GEOSERVER_USER:$GEOSERVER_PASS" "$GEOSERVER_URL/rest/about/version.json" >/dev/null 2>&1; then
-      echo "== [watchdog] GeoServer no responde en 15 s: volcado de hilos $((dumps + 1))" >&2
-      "${compose[@]}" exec -T -u 0 geoserver sh -c 'for d in /proc/[0-9]*; do grep -q java "$d/cmdline" 2>/dev/null && kill -QUIT "${d#/proc/}" && break; done' >/dev/null 2>&1 || true
+  while [ "$dumps" -lt 8 ]; do
+    sleep 2
+    if [ $(($(date +%s) - $(date -r "$test_log" +%s))) -gt 12 ]; then
       dumps=$((dumps + 1))
-      sleep 20
+      echo "== [watchdog] tests parados más de 12 s: volcado de hilos $dumps" >&2
+      "${compose[@]}" exec -T -u 0 geoserver sh -c 'for d in /proc/[0-9]*; do grep -q java "$d/cmdline" 2>/dev/null && kill -QUIT "${d#/proc/}" && break; done' >/dev/null 2>&1 || true
+      sleep 10
     fi
   done
 }
+
+# Se compila antes para que la espera no cuente como tests parados.
+# shellcheck disable=SC2086
+go test "${args[@]}" -run '^$' ${GEOFORM_IT_PKGS:-./internal/...} >/dev/null || exit 1
+
+touch "$test_log"
 watchdog &
 watchdog_pid=$!
 
 # shellcheck disable=SC2086
-go test "${args[@]}" ${GEOFORM_IT_PKGS:-./internal/...} -v
-rc=$?
+go test "${args[@]}" ${GEOFORM_IT_PKGS:-./internal/...} -v 2>&1 | tee "$test_log"
+rc=${PIPESTATUS[0]}
 kill "$watchdog_pid" 2>/dev/null
+rm -f "$test_log"
 if [ "$rc" -ne 0 ]; then
   echo "== go test falló ($rc): logs de GeoServer (incluyen los volcados de hilos)"
-  "${compose[@]}" logs --no-color --tail=3000 geoserver
+  "${compose[@]}" logs --no-color --tail=30000 geoserver
 fi
 exit "$rc"

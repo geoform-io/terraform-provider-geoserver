@@ -76,6 +76,11 @@ func IsNotFound(err error) bool {
 	return errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusNotFound
 }
 
+// notFound construye el error de un objeto que GeoServer no señala con un 404.
+func notFound(path, msg string) error {
+	return &APIError{Method: http.MethodGet, Path: path, StatusCode: http.StatusNotFound, Body: msg}
+}
+
 // Client talks to a single GeoServer instance.
 type Client struct {
 	restURL    string

@@ -16,6 +16,22 @@ type LayerGroup struct {
 	Title  string
 	Mode   string
 	Layers []string
+	// Members son los mismos miembros que Layers, con su tipo. Solo se rellena
+	// al leer: al escribir se usa Layers.
+	Members []LayerGroupMember
+}
+
+// Tipos de miembro de un grupo de capas.
+const (
+	MemberLayer      = "layer"
+	MemberLayerGroup = "layerGroup"
+)
+
+// LayerGroupMember es un miembro de un grupo: una capa ("workspace:name") u
+// otro grupo ("workspace:name", o "name" si es global).
+type LayerGroupMember struct {
+	Type string `json:"@type"`
+	Name string `json:"name"`
 }
 
 type layerGroupWire struct {
@@ -98,12 +114,21 @@ func (g LayerGroup) envelope(workspace string) (layerGroupEnvelope, error) {
 	return layerGroupEnvelope{LayerGroup: w}, nil
 }
 
-// GetLayerGroup fetches a workspace layer group. It returns an error
-// satisfying IsNotFound if it or its workspace does not exist.
+// GetLayerGroup fetches a layer group. An empty workspace means a global
+// group. It returns an error satisfying IsNotFound if it or its workspace does
+// not exist.
 func (c *Client) GetLayerGroup(ctx context.Context, workspace, name string) (*LayerGroup, error) {
+	path := layerGroupPath(workspace, name)
+	if workspace == "" {
+		path = "/layergroups/" + url.PathEscape(name)
+	}
 	var env layerGroupEnvelope
-	if err := c.do(ctx, http.MethodGet, layerGroupPath(workspace, name)+".json?quietOnNotFound=true", nil, &env, http.StatusOK); err != nil {
+	if err := c.do(ctx, http.MethodGet, path+".json?quietOnNotFound=true", nil, &env, http.StatusOK); err != nil {
 		return nil, err
+	}
+	// La ruta global también resuelve grupos de workspace: no es el pedido.
+	if ws := env.LayerGroup.Workspace; workspace == "" && ws != nil {
+		return nil, notFound(path, fmt.Sprintf("%q belongs to workspace %q, it is not a global layer group", name, ws.Name))
 	}
 	g := &LayerGroup{Name: env.LayerGroup.Name, Title: env.LayerGroup.Title, Mode: env.LayerGroup.Mode}
 	// "published" llega como objeto si hay un solo elemento, y "" si no hay.
@@ -112,13 +137,10 @@ func (c *Client) GetLayerGroup(ctx context.Context, workspace, name string) (*La
 		raw = append(append([]byte("["), raw...), ']')
 	}
 	if len(raw) > 0 && raw[0] == '[' {
-		var items []struct {
-			Name string `json:"name"`
-		}
-		if err := json.Unmarshal(raw, &items); err != nil {
+		if err := json.Unmarshal(raw, &g.Members); err != nil {
 			return nil, err
 		}
-		for _, it := range items {
+		for _, it := range g.Members {
 			g.Layers = append(g.Layers, it.Name)
 		}
 	}
