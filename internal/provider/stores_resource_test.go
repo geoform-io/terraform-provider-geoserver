@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -197,7 +198,7 @@ func testAccCheckStoreDestroyed(resType string) resource.TestCheckFunc {
 			}
 			ws, name := rs.Primary.Attributes["workspace"], rs.Primary.Attributes["name"]
 			var err error
-			if resType == "geoserver_geotiff_coveragestore" {
+			if strings.HasSuffix(resType, "_coveragestore") {
 				_, err = client.GetCoverageStore(context.Background(), ws, name)
 			} else {
 				_, err = client.GetDataStore(context.Background(), ws, name)

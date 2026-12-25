@@ -6,7 +6,8 @@ Terraform.
 
 > Status: early development. Available: `geoserver_workspace`, `geoserver_postgis_datastore`,
 > `geoserver_featuretype`, `geoserver_geopackage_datastore`, `geoserver_shapefile_datastore`,
-> `geoserver_geotiff_coveragestore`, `geoserver_coverage`, `geoserver_wms_store`, `geoserver_wms_layer`, `geoserver_style_asset`, `geoserver_sql_view`,
+> `geoserver_shapefile_directory_datastore`, `geoserver_postgis_jndi_datastore`, `geoserver_wfs_datastore`,
+> `geoserver_geotiff_coveragestore`, `geoserver_imagemosaic_coveragestore`, `geoserver_coverage`, `geoserver_wms_store`, `geoserver_wms_layer`, `geoserver_style_asset`, `geoserver_sql_view`,
 > `geoserver_wms_settings`, `geoserver_wfs_settings`, `geoserver_wcs_settings`,
 > `geoserver_gwc_layer`, `geoserver_gwc_gridset`, and [data sources](#data-sources) for what already exists.
 
@@ -428,6 +429,10 @@ relative to the data directory), never paths on the machine running Terraform or
 | GeoPackage  | `geoserver_geopackage_datastore`  | datastore `type: geopackage`, `file:`      | `geoserver_featuretype` / `layers:`       |
 | Shapefile   | `geoserver_shapefile_datastore`   | datastore `type: shapefile`, `file:`       | `geoserver_featuretype` / `layers:`       |
 | GeoTIFF     | `geoserver_geotiff_coveragestore` | `coveragestores:` entry, `url:`            | `geoserver_coverage` / `coverages:`       |
+| PostGIS (JNDI pool) | `geoserver_postgis_jndi_datastore` | not yet                           | `geoserver_featuretype`                   |
+| Directory of shapefiles | `geoserver_shapefile_directory_datastore` | datastore `type: shapefile`, `file:` with the directory | `geoserver_featuretype` / `layers:` |
+| Remote WFS (cascaded) | `geoserver_wfs_datastore` | not yet                                  | `geoserver_featuretype`                   |
+| ImageMosaic | `geoserver_imagemosaic_coveragestore` | not yet                                | `geoserver_coverage`                      |
 
 **`geoserver_geopackage_datastore`** and **`geoserver_shapefile_datastore`** (vector;
 GeoPackage *raster* tiles are not supported) share one schema: `workspace`, `name`
@@ -441,6 +446,25 @@ preserved on update. Import with `terraform import <addr> <workspace>/<name>`.
 `enabled`, `url` (required) and `id`. Destroying it never purges the file and
 GeoServer refuses if coverages remain.
 
+**`geoserver_shapefile_directory_datastore`**: `workspace`, `name`, `description`,
+`enabled`, `directory` (required) and `id`. Every `.shp` in the directory is a table.
+
+**`geoserver_postgis_jndi_datastore`**: `workspace`, `name`, `description`, `enabled`,
+`jndi_reference_name` (required, e.g. `java:comp/env/jdbc/postgres`), `schema` (default
+`public`) and `id`. The pool lives in the servlet container, so no credentials are
+stored in GeoServer or in the Terraform state.
+
+**`geoserver_wfs_datastore`**: `workspace`, `name`, `description`, `enabled`,
+`capabilities_url` (required, `http(s)://`, reachable from GeoServer), `user` and
+`password` (together; the password is sensitive and never read back), `timeout_ms`,
+`max_features` and `id`. In `geoserver_featuretype`, the `native_name` of a remote
+`topp:roads` is `topp_roads`.
+
+**`geoserver_imagemosaic_coveragestore`**: same schema as the GeoTIFF store, with `url`
+pointing to the directory of granules. GeoServer writes the mosaic index there the first
+time, so the directory must be writable unless the index already exists. Destroying the
+store deletes neither granules nor index.
+
 **`geoserver_coverage`** publishes the raster as a layer:
 
 | Attribute       | Type   | Notes                                                                        |
@@ -448,7 +472,7 @@ GeoServer refuses if coverages remain.
 | `workspace`     | string | Required. Changing it replaces the coverage.                                 |
 | `coveragestore` | string | Required. Changing it replaces the coverage.                                 |
 | `name`          | string | Required. Published layer name. Changing it replaces the coverage.           |
-| `native_name`   | string | Optional, default `name`. For a GeoTIFF, the file name without extension.    |
+| `native_name`   | string | Optional, default `name`. GeoTIFF: file name without extension. ImageMosaic: directory name. |
 | `title`, `abstract`, `srs`, `enabled` | | As in `geoserver_featuretype`.                                    |
 | `id`            | string | Computed, `<workspace>/<coveragestore>/<name>`.                              |
 

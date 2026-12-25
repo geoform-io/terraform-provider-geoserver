@@ -44,7 +44,7 @@ func redact(s string, secrets []string) string {
 }
 
 // secretKeys son las claves JSON cuyo valor se considera secreto.
-var secretKeys = map[string]bool{"password": true, "passwd": true, "pass": true}
+var secretKeys = map[string]bool{"password": true, "passwd": true, "pass": true, "wfsdatastorefactory:password": true}
 
 // collectSecrets recorre un JSON y devuelve los valores de las claves secretas,
 // incluido el formato de GeoServer {"@key":"passwd","$":"valor"}.

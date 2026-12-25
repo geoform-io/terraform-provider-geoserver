@@ -84,7 +84,7 @@ func (r *coverageResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 				},
 			},
 			"native_name": schema.StringAttribute{
-				Description: "Name of the coverage inside the file (for a GeoTIFF, the file name without extension). " +
+				Description: "Name of the coverage inside the file (for a GeoTIFF, the file name without extension; for an ImageMosaic, the directory name). " +
 					"Defaults to `name`. Changing it replaces the coverage.",
 				Optional: true,
 				Computed: true,

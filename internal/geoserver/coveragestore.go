@@ -8,7 +8,10 @@ import (
 )
 
 // Tipos de coverage store (raster) soportados.
-const CoverageStoreTypeGeoTIFF = "GeoTIFF"
+const (
+	CoverageStoreTypeGeoTIFF     = "GeoTIFF"
+	CoverageStoreTypeImageMosaic = "ImageMosaic"
+)
 
 // CoverageStore es un origen de datos raster (p. ej. un GeoTIFF).
 type CoverageStore struct {
@@ -17,7 +20,7 @@ type CoverageStore struct {
 	Description string `json:"description"`
 	Type        string `json:"type,omitempty"`
 	Enabled     bool   `json:"enabled"`
-	// URL del fichero, p. ej. "file:/data/dem.tif".
+	// URL del fichero o directorio, p. ej. "file:/data/dem.tif".
 	URL string `json:"url,omitempty"`
 	// Workspace es obligatorio al crear (GeoServer no lo deduce de la ruta);
 	// en lecturas llega como objeto {"name": ..., "href": ...}.

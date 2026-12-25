@@ -300,6 +300,12 @@ func (m *postgisDataStoreModel) fromAPI(ds *geoserver.DataStore) diag.Diagnostic
 		return diags
 	}
 
+	if p[paramJNDIReference] != "" {
+		diags.AddError("Not a direct PostGIS data store",
+			fmt.Sprintf("Data store %q connects through JNDI; manage it with geoserver_postgis_jndi_datastore.", ds.Name))
+		return diags
+	}
+
 	port, err := strconv.ParseInt(p[paramPort], 10, 64)
 	if err != nil {
 		diags.AddError("Unexpected port value", fmt.Sprintf("Data store %q has non-numeric port %q.", ds.Name, p[paramPort]))
